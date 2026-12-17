@@ -1,0 +1,152 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perception interview flashcards</title>
+<meta name="claude:search" content="A deck of 100 interview flashcards on medical image processing, machine learning, Python, C++ and real-time software. Flip cards, filter by topic, shuffle and mark the ones you know.">
+<style>
+:root{--bg:#e9eef0;--card:#fff;--ink:#13252e;--mute:#536a74;--acc:#08708c;--line:#c5d2d8;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d151a;--card:#17242c;--ink:#e3edf1;--mute:#94acb6;--acc:#5cc6de;--line:#2d414b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d151a;--card:#17242c;--ink:#e3edf1;--mute:#94acb6;--acc:#5cc6de;--line:#2d414b;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:20px 16px}
+h1{font-size:1.4rem;margin:0 0 12px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+#card{display:block;width:100%;min-height:300px;padding:32px 28px;text-align:left;border-radius:2px;position:relative}
+#card:before,#card:after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--acc)}
+#card:before{top:10px;left:10px;border-width:2px 0 0 2px}
+#card:after{bottom:10px;right:10px;border-width:0 2px 2px 0}
+#meta{color:var(--mute);font-size:.85rem;display:block;margin-bottom:14px}
+#text{font-size:1.25rem}
+progress{width:100%;accent-color:var(--acc)}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<main>
+<h1>Perception interview flashcards</h1>
+<div class="row"><select id="topic" aria-label="Topic"></select><button id="shuf">Shuffle</button><label><input type="checkbox" id="hide"> Hide known</label></div>
+<progress id="bar" max="100" value="0"></progress><div id="count"></div>
+<button id="card" aria-live="polite"><span id="meta"></span><span id="text"></span></button>
+<div class="row"><button id="prev">Previous</button><button id="next">Next</button><button id="got">I know this</button><button id="again">Review again</button></div>
+<small>Click or press Space to flip. Arrow keys move between cards.</small>
+</main>
+<script>
+const D={
+"Segmentation":`When would you choose classical segmentation over deep learning?|When contrast and geometry are predictable, data is scarce, or behavior must be explainable. Deep learning wins with high appearance variability and representative labels.
+Design a hybrid segmentation pipeline.|Normalize and denoise, run a CNN for probabilities, then apply anatomical constraints (connected components, morphology, graph cut, level set). Add plausibility checks and a failure flag.
+How does Otsu thresholding work, and when does it fail?|It maximizes between-class variance. It struggles with uneven illumination, heavy noise, very unequal class sizes and unimodal histograms.
+Region growing vs. watershed?|Region growing expands from seeds by similarity and can leak. Watershed floods a gradient map and over-segments unless marker-controlled.
+Explain graph cut segmentation.|Minimize data cost plus boundary smoothness on a pixel graph using min-cut/max-flow. Exact for binary submodular energies. CNN outputs make good data terms.
+Active contours vs. level sets?|Snakes evolve an explicit curve and struggle with topology changes. Level sets evolve an implicit function that can split and merge, at higher cost.
+Why does U-Net work well on medical images?|The encoder captures context and skip connections restore detail. It trains well on modest data with augmentation. nnU-Net is a strong baseline.
+Dice loss vs. cross-entropy?|Dice handles foreground imbalance but is unstable on tiny targets. Cross-entropy is smooth and pixelwise. Combining them is common.
+Which segmentation metrics would you report?|Dice or IoU, 95th percentile Hausdorff, average surface distance and failure rate, stratified by site, scanner and anatomy.
+How would you segment catheters or thin vessels?|Vesselness filters or a CNN, topology-aware loss such as clDice, then skeletonization and tracking with temporal consistency.
+2D, 2.5D or 3D network?|2D is fast; 2.5D adds neighboring slices cheaply; 3D uses volume context but needs memory and data. Decide by anisotropy and latency budget.
+How do you cope with limited labels?|Augmentation, self-supervised pretraining, pseudo-labels, active learning, and classical pre-labels that experts correct.
+How would you defend your 10% sheath detection gain?|Prepare the baseline, metric definition, patient-level test set, what changed, confidence interval and one failure you could not fix.`,
+"Registration":`What are the components of a registration algorithm?|Transform model, similarity metric, optimizer, interpolator and initialization, usually in a coarse-to-fine pyramid.
+Rigid vs. affine vs. deformable?|Rigid has 6 DOF in 3D. Affine has 12, adding scale and shear. Deformable uses a dense or spline field with regularization.
+Which similarity metric would you pick?|SSD for matched intensities, NCC for linear intensity changes, mutual information for multimodal, gradient measures for 2D/3D X-ray.
+Explain ICP and its weaknesses.|Alternate nearest-neighbor matching and rigid fitting. Needs good initialization and suffers from outliers and partial overlap. Trimming and point-to-plane help.
+How do you solve rigid alignment of paired points?|Kabsch: center both sets, take the SVD of the source-target cross-covariance (USVᵀ), set R = VDUᵀ with D fixing reflection, then t = target mean − R·source mean.
+How does RANSAC work?|Fit random minimal samples and keep the model with most inliers. Trials N = log(1−p) / log(1−wˢ) for inlier ratio w and sample size s.
+FRE vs. TRE?|Fiducial error measures fit at the markers; target error measures the clinical point. Low FRE does not guarantee low TRE.
+How does learned registration work?|A network such as VoxelMorph predicts a deformation using similarity and smoothness losses. Fast, but weaker on large or unfamiliar motion; refine if needed.
+How do you check a deformation is plausible?|Positive Jacobian determinant (no folding), smoothness, landmark error, inverse consistency and visual overlay.
+How do you register CT to fluoroscopy?|Render DRRs from CT, compare with the X-ray using gradient similarity, and optimize pose. Initialize from C-arm geometry or a CNN estimate.
+How would you co-register OCT with angiography?|Extract the vessel centerline, track the catheter marker during pullback, map frames by time and arc length, and handle cardiac motion and foreshortening.
+What is hand–eye calibration?|Solve AX = XB for the camera-to-robot transform from paired motions. Vary rotation axes and validate on held-out poses.
+How do you handle cardiac or respiratory motion?|Gating, surrogate-driven motion models (such as ECG), real-time tracking, and prediction to offset latency.`,
+"3D vision and sensing":`Stereo vs. structured light vs. time-of-flight?|Stereo needs texture. Structured light projects patterns and is accurate at short range. ToF is compact but prone to multipath error.
+How does stereo depth depend on disparity?|Z = fB/d. Depth error grows roughly as Z²/(fB) times disparity error.
+Intrinsics vs. extrinsics?|Intrinsics are focal length, principal point and distortion. Extrinsics are pose relative to another frame.
+Write the pinhole projection.|u = fx·X/Z + cx, v = fy·Y/Z + cy. Lens distortion is applied to X/Z and Y/Z before the intrinsics.
+How do you fuse depth frames into a surface?|Estimate each pose, integrate into a TSDF volume, then extract a mesh with marching cubes.
+How do you clean a noisy point cloud?|Range and confidence filtering, outlier removal, voxel downsampling, temporal filtering, then normal estimation.
+Explain the Kalman filter.|Predict state and covariance with a motion model, then correct with the measurement weighted by the gain. EKF and UKF handle nonlinearity.
+How do you fuse sensors running at different rates?|Timestamp at acquisition, synchronize clocks, calibrate extrinsics, buffer and interpolate, and gate outliers.
+SLAM in brief?|Jointly estimate pose and map: the front end associates features, the back end optimizes a graph, loop closure removes drift. Deforming tissue breaks rigidity.
+How do you compose transforms safely?|Name frames explicitly: T_base_tool = T_base_cam · T_cam_tool. Encode frames and units in types and test round trips.
+Why use quaternions?|Compact, free of gimbal lock and easy to interpolate. Keep them normalized; q and −q are the same rotation.
+How do you validate 3D reconstruction accuracy?|Traceable phantom or reference scanner; report target and surface errors across the working volume, materials, lighting and temperature.`,
+"Deploying ML":`How do you prevent data leakage?|Split by patient and ideally site, lock the test set, and fit preprocessing on training data only.
+How do you cut inference latency?|Profile first. Crop to ROI, use TensorRT or ONNX Runtime, FP16 or INT8, pruning or distillation, and fewer copies.
+What are the risks of quantization?|INT8 saves time and memory but may hurt small structures. Calibrate on representative data and revalidate.
+How do you deploy a PyTorch model to C++?|Export via ONNX or torch.export to a supported runtime, then test numerical parity including pre- and post-processing.
+How do you detect out-of-distribution input?|Input quality checks, embedding distance, ensemble disagreement and output plausibility. Softmax confidence alone is not enough.
+What is probability calibration?|Predicted confidence should match observed accuracy. Check reliability diagrams and calibration error; temperature scaling helps.
+How do you make models reproducible?|Version data, code, weights and runtime; pin dependencies; fix seeds; verify outputs within stated tolerances.
+What is a PCCP?|An FDA-authorized predetermined change control plan: which model changes are allowed, how they are validated and their impact.
+How would you build secure training data infrastructure?|De-identification, encryption, role-based access, audit logs, immutable dataset versions and lineage from scan to model.
+What do you monitor after deployment?|Input drift, failure flags, latency, user overrides and complaints, feeding risk management. No silent model updates.
+How do you handle rare cases?|Targeted collection and sampling, weighted or focal loss, hard-example mining, and subgroup reporting.
+Explain how your OCT biopsy pipeline ran in real time.|Prepare frame rate, per-stage latency, model size, hardware, the bottleneck you fixed and any accuracy traded.`,
+"C++":`What is RAII?|Tie a resource to an object’s lifetime so the destructor releases it on every exit path, including exceptions.
+unique_ptr vs. shared_ptr vs. weak_ptr?|Sole ownership; reference-counted shared ownership; non-owning observer that breaks cycles. Prefer unique_ptr.
+What do move semantics do?|Transfer resources instead of copying. std::move is only a cast. Mark move constructors noexcept so containers use them.
+Rule of zero and rule of five?|Prefer members that manage themselves. If you write a destructor or a copy/move operation, consider all five.
+Why a virtual destructor?|Deleting a derived object through a base pointer without one is undefined behavior.
+How do you avoid allocation in a real-time loop?|Preallocate, use std::array, reserved vectors, object pools or PMR arenas, and verify with an allocation hook.
+Common undefined behavior, and how to catch it?|Dangling access, out of bounds, signed overflow, data races. Use ASan, UBSan, TSan, warnings and static analysis.
+const vs. constexpr?|const forbids modification through that name. constexpr allows compile-time evaluation; a constexpr variable must be a constant expression.
+Exceptions in real-time code?|Throw timing is hard to bound. Keep them off the hot path; use status types, std::optional or C++23 std::expected.
+Why is vector usually faster than list?|Contiguous memory gives cache locality and prefetching and avoids per-node allocation.
+Templates vs. virtual functions?|Templates resolve at compile time and can inline, but add code size. Virtual calls give runtime substitution at small indirection cost.
+Which design patterns suit perception software?|Pipeline, strategy for swappable algorithms, dependency injection for hardware fakes, and explicit state machines.
+What is the danger of string_view and span?|They do not own data and can dangle if the source is destroyed or reallocated.
+What is false sharing?|Threads writing different variables on one cache line invalidate each other. Separate hot data with alignas.
+Which coding standards and tools would you use?|MISRA C++:2023 or CERT rules, clang-tidy, clang-format, and warnings treated as errors.`,
+"Real time and concurrency":`Hard vs. soft real time?|Hard: a missed deadline is a system failure. Soft: late results degrade quality. Classify by hazard.
+Why is average latency not enough?|Deadlines depend on the worst case. Track jitter, p99.9 and maximum under stress; measurement alone does not prove a bound.
+Can Linux be real time?|PREEMPT_RT improves bounded latency with SCHED_FIFO, CPU isolation and locked memory. Keep safety-critical loops on an RTOS or MCU where justified.
+What is priority inversion?|A high-priority thread waits on a lock held by a low one that is preempted. Use priority-inheritance mutexes.
+Mutex vs. atomic?|A mutex protects multi-step invariants. Atomics suit single values and careful lock-free structures; lock-free is not automatically faster.
+Explain acquire and release ordering.|A release store publishes earlier writes; an acquire load that reads it makes them visible to the reader.
+How does a single-producer ring buffer work?|Fixed array; producer owns the head, consumer the tail, synchronized with acquire/release atomics. No allocation.
+What if the camera outpaces processing?|Use a bounded queue with an explicit policy, usually drop the oldest frame, and count drops.
+Why wait on a condition variable with a predicate?|It handles spurious wakeups and notifications that arrived before the wait.
+How do you prevent deadlock?|Consistent lock order, std::scoped_lock, short critical sections and no callbacks under a lock.
+How would you design a zero-copy image pipeline?|Pooled buffers or DMA memory, passed by handle with clear ownership, immutable once published.
+How do you profile latency?|Monotonic timestamps per stage, then perf, LTTng or Nsight to find waits, copies and contention.
+How do you handle stale or missing perception output?|Attach timestamp and validity; consumers reject old data and a watchdog moves the system to a safe state.`,
+"Python":`What is the GIL?|In standard CPython, one thread runs Python bytecode at a time. I/O and many native libraries release it. Free-threaded builds remove it.
+Threads, processes or asyncio?|Threads for blocking I/O or GIL-releasing code, processes for CPU-bound Python, asyncio for many concurrent I/O tasks.
+Should Python sit in a hard real-time path?|Generally no: interpreter and memory-management jitter. Use it for training, tooling and orchestration; keep deterministic loops in C++.
+How does CPython manage memory?|Reference counting plus a cyclic garbage collector.
+NumPy views vs. copies?|Basic slicing gives views; advanced indexing copies. Watch silent dtype and broadcasting surprises.
+How do you expose C++ to Python?|pybind11 or nanobind, sharing buffers without copies, releasing the GIL in long calls and defining ownership.
+How do you make Python production grade?|Type checking, linting, pytest, locked dependencies, packaging, input validation and structured logging.
+Why are mutable default arguments risky?|The default is created once and shared across calls. Use None and create inside.
+What are context managers for?|A with block guarantees cleanup of files, locks or devices, even on exceptions.
+How do you speed up slow Python?|Profile with cProfile or py-spy, then fix the algorithm, vectorize, or move hot spots to Numba or C++.`,
+"Reliability and process":`What are IEC 62304 safety classes?|In Edition 1.1: A, no injury possible; B, non-serious injury possible; C, death or serious injury possible. The Edition 2 draft proposes two rigor levels.
+How does the V-model work with agile?|Iterate in sprints while keeping requirements, design and verification linked and baselined at each release.
+Unit vs. integration vs. system tests?|Unit checks one component, integration checks interfaces and timing, system verifies requirements on the assembled product.
+How do you test perception algorithms?|Unit and property tests, synthetic data, phantoms, recorded-data replay and regression thresholds tied to requirements.
+How do you compare floating-point results?|Use absolute and relative tolerances justified by the clinical error budget, not exact equality.
+How does ISO 14971 apply to perception?|Identify hazards such as wrong or stale pose, estimate risk, add controls and verify them. FMEA helps but is not sufficient alone.
+What is SOUP?|Software of unknown provenance. Record version, needs, known anomalies and risks, with tests around it.
+What is traceability?|Links from user needs through requirements, design, code, tests and risk controls.
+What changed with FDA’s QMSR?|Effective February 2, 2026, 21 CFR 820 incorporates ISO 13485:2016 by reference.
+What does a good CI pipeline include?|Review, reproducible builds, warnings, tests, sanitizers, static analysis, hardware-in-the-loop and traceable release tags.
+How do you investigate a field or lab defect?|Contain, reproduce from logs, find the root cause, fix, add a regression test, and escalate to CAPA if warranted.
+How would you migrate a prototype to production?|Define stable interfaces, wrap the prototype, replay the same data through old and new, and replace one module at a time.`};
+const $=id=>document.getElementById(id),C=[],T=Object.keys(D);
+T.forEach((t,i)=>D[t].split("\n").forEach(l=>{const[q,a]=l.split("|");C.push({id:C.length,t,area:i<4?"img":"sw",q,a})}));
+let known=new Set();try{known=new Set(JSON.parse(localStorage.getItem("known")||"[]"))}catch(e){}
+let order=C.slice(),pos=0,flip=false;
+[["all","All topics"],["img","Imaging and ML"],["sw","Python, C++ and reliability"],...T.map(t=>[t,t])].forEach(([v,n])=>$("topic").add(new Option(n,v)));
+const list=()=>{const v=$("topic").value;return order.filter(c=>(v=="all"||c.area==v||c.t==v)&&!($("hide").checked&&known.has(c.id)))};
+function show(){const L=list(),n=L.length;pos=n?(pos+n)%n:0;const c=L[pos];
+$("meta").textContent=c?`${c.t}, ${flip?"answer":"question"} ${pos+1} of ${n}${known.has(c.id)?" (known)":""}`:"";
+$("text").textContent=c?(flip?c.a:c.q):"You know every card here. Untick Hide known to see them again.";
+$("bar").value=known.size;$("count").textContent=`${known.size} of ${C.length} known`}
+const go=d=>{pos+=d;flip=false;show()};
+function mark(y){const c=list()[pos];if(!c)return;y?known.add(c.id):known.delete(c.id);try{localStorage.setItem("known",JSON.stringify([...known]))}catch(e){}go(y&&$("hide").checked?0:1)}
+$("card").onclick=()=>{flip=!flip;show()};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("got").onclick=()=>mark(true);$("again").onclick=()=>mark(false);
+$("shuf").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}pos=0;go(0)};
+$("topic").onchange=$("hide").onchange=()=>{pos=0;go(0)};
+onkeydown=e=>{if(e.target.tagName=="SELECT")return;if(e.key=="ArrowRight")go(1);else if(e.key=="ArrowLeft")go(-1);else if(e.key==" "&&!/BUTTON|INPUT/.test(e.target.tagName)){e.preventDefault();$("card").click()}};
+show();
+</script>
