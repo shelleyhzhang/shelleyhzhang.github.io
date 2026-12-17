@@ -10,6 +10,8 @@
 @media(max-width:770px){#topics{display:block;overflow:visible;padding-bottom:0}.nav-group,.nav-sub{display:block}.nav-group{margin-top:4px}.nav-button,.nav-sub .nav-button,.nav-group-row .nav-button{width:100%;white-space:normal;padding:9px 11px;font-size:14px}.nav-count{display:inline;font-size:12px}.nav-group-row .nav-button{width:auto}.nav-toggle{height:37px;flex-basis:40px;width:40px}.nav-sub{padding-left:9px;margin-left:10px}.nav-sub .nav-button{font-size:13px}}
 
 .paper-sources{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:14px}.paper-sources ul{margin:8px 0 0;padding-left:20px;line-height:1.6}.paper-sources a{color:var(--green-dark);text-underline-offset:3px;overflow-wrap:anywhere}.paper-sources a:hover{text-decoration-thickness:2px}
+
+.study-example{margin:20px 0;padding:15px 18px;background:#eff5f2;border-left:3px solid #4d9278;border-radius:5px;overflow-wrap:anywhere}.study-example p,#answerPanel .study-example p{margin:8px 0 0;line-height:1.65;font-size:16px;color:var(--ink)}.paper-sources{font-size:15px}
 </style></head>
 <body>
 <div class="app">
@@ -35,7 +37,7 @@
         <article class="flashcard" id="flashcard">
           <div class="card-top"><div class="pills"><span id="category" class="pill topic"></span><span id="difficulty" class="pill difficulty"></span><span id="stateLabel" class="pill state" hidden></span></div><button class="star" id="star" aria-label="Star this question" aria-pressed="false">☆</button></div>
           <div class="card-body"><div class="question-number" id="qid"></div><h3 id="question"></h3><div id="snippetPanel" class="snippet-panel" hidden><div class="snippet-heading"><span>CODE TO REVIEW</span><span id="snippetLanguage"></span></div><pre class="code-review"><code id="snippet"></code></pre></div><div id="questionHint" class="question-hint">Try explaining your reasoning and tradeoffs out loud.</div>
-          <div id="answerPanel" hidden><div class="answer-label">MODEL ANSWER</div><p id="answer"></p><div id="correctedPanel" class="snippet-panel" hidden><div class="snippet-heading"><span>CORRECTED EXAMPLE</span><span id="correctedLanguage"></span></div><pre class="code-review corrected"><code id="correctedSnippet"></code></pre></div><div class="probe"><div class="answer-label">INTERVIEW FOLLOW-UP</div><p id="probe"></p></div><div id="sources" class="paper-sources" hidden></div></div></div>
+          <div id="answerPanel" hidden><div class="answer-label">MODEL ANSWER</div><p id="answer"></p><div id="correctedPanel" class="snippet-panel" hidden><div class="snippet-heading"><span>CORRECTED EXAMPLE</span><span id="correctedLanguage"></span></div><pre class="code-review corrected"><code id="correctedSnippet"></code></pre></div><div id="examplePanel" class="study-example" hidden><div id="exampleLabel" class="answer-label">EXAMPLE</div><p id="example"></p></div><div class="probe"><div class="answer-label">INTERVIEW FOLLOW-UP</div><p id="probe"></p></div><div id="sources" class="paper-sources" hidden></div></div></div>
           <div class="card-actions"><button class="primary" id="reveal">Show answer <span class="shortcut">Space</span></button><div id="ratings" class="ratings" hidden><div class="rating-label">How well did you know it?</div><div class="rating-buttons"><button data-rating="again" class="rating again">Needs practice <kbd>1</kbd></button><button data-rating="familiar" class="rating familiar">Familiar <kbd>2</kbd></button><button data-rating="mastered" class="rating mastered">Mastered <kbd>3</kbd></button></div></div></div>
         </article>
         <div class="navigation"><button id="prev" class="outline">Previous</button><span class="keyboard-hint"><kbd>←</kbd> <kbd>→</kbd> Navigate · <kbd>Space</kbd> Reveal</span><button id="next" class="outline">Next</button></div>
@@ -54,7 +56,18 @@
     "question": "How do thresholding, region growing, and edge-based segmentation differ?",
     "answer": "Thresholding labels pixels by intensity; Otsu chooses a threshold maximizing between-class variance. Region growing adds connected neighbors from seeds using a similarity criterion; it can leak through weak boundaries. Edge methods detect gradients and link contours, often missing low-contrast gaps. For CTA lumen, combine intensity, connectivity and anatomical priors; tune on a validation cohort, not the final test set.",
     "probe": "Explain how weak contrast and adjacent bone affect each.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For a toy CT row [30, 35, 190, 205, 185, 40] HU, a threshold of 150 selects the three central voxels. Region growing from the 205 voxel selects connected neighbors meeting a criterion; edge detection instead finds intensity transitions at the two boundaries. These values are illustrative, not a clinical threshold.",
+    "sources": [
+      {
+        "title": "scikit-image · Image segmentation tutorial",
+        "url": "https://scikit-image.org/docs/stable/user_guide/tutorial_segmentation.html"
+      },
+      {
+        "title": "scikit-image · Segmentation lecture and active contours",
+        "url": "https://scikit-image.org/skimage-tutorials/lectures/4_segmentation.html"
+      }
+    ]
   },
   {
     "id": 2,
@@ -63,7 +76,14 @@
     "question": "What is the purpose of Gaussian, median, and bilateral filtering?",
     "answer": "Gaussian smoothing suppresses high-frequency noise but blurs borders. Median filtering is robust to impulse outliers. Bilateral filtering weights both spatial distance and intensity similarity to preserve some edges; it is more expensive and can bias subtle structures. Select kernel scale in physical units and evaluate downstream boundary accuracy, not just visual appearance.",
     "probe": "Relate to OCT speckle or low-dose fluoroscopy.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For the neighborhood [10, 10, 255, 10, 10], the median is 10 but the mean is 59. Median filtering rejects this isolated impulse; Gaussian filtering spreads some of it; bilateral filtering weights both distance and intensity difference.",
+    "sources": [
+      {
+        "title": "scikit-image · Filters API (Gaussian, median, ridge filters)",
+        "url": "https://scikit-image.org/docs/stable/api/skimage.filters.html"
+      }
+    ]
   },
   {
     "id": 3,
@@ -72,7 +92,14 @@
     "question": "How do erosion, dilation, opening, and closing work?",
     "answer": "Erosion shrinks foreground according to a structuring element; dilation expands it. Opening is erosion then dilation (removes small foreground objects); closing is dilation then erosion (fills small gaps). On anisotropic volumes use a physical-space structuring element. Closing can falsely connect adjacent vessels, so test topology after morphology.",
     "probe": "Give a case where closing creates a dangerous shortcut.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "A one-pixel spur on a thick mask can disappear after opening with a 3×3 element, while a one-pixel hole may fill after closing. Repeat with a thin vessel mask: both operations can change connectivity, so inspect branch-level effects.",
+    "sources": [
+      {
+        "title": "scikit-image · Morphological filtering examples",
+        "url": "https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html"
+      }
+    ]
   },
   {
     "id": 4,
@@ -81,7 +108,18 @@
     "question": "Explain Hessian-based vesselness (Frangi filtering).",
     "answer": "At multiple Gaussian scales, compute Hessian second derivatives; tubular structures have small curvature along the axis and large same-sign curvature across it. Eigenvalue relationships plus a structure strength term suppress blobs and background. The sign depends on bright/dark vessels. Maximize response over relevant radii; bifurcations and near-occlusions may be weak, so validate separately.",
     "probe": "Why does selecting scales in millimeters matter?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For a bright 3D tube, illustrative Hessian eigenvalues sorted by magnitude are (0, −5, −5); for a bright spherical blob they may be (−5, −5, −5). The tube has little change along its axis. Try several scales to detect different radii.",
+    "sources": [
+      {
+        "title": "Frangi et al. · Multiscale vessel enhancement filtering",
+        "url": "https://research.manchester.ac.uk/en/publications/multiscale-vessel-enhancement-filtering/"
+      },
+      {
+        "title": "scikit-image · Filters API (Gaussian, median, ridge filters)",
+        "url": "https://scikit-image.org/docs/stable/api/skimage.filters.html"
+      }
+    ]
   },
   {
     "id": 5,
@@ -90,7 +128,22 @@
     "question": "How would you segment a vascular tree from contrast-enhanced CT without deep learning?",
     "answer": "Verify DICOM geometry and HU; restrict ROI, apply denoising and multiscale vesselness, then seeded threshold/region-growing or graph cuts. Remove obvious artifacts with connected components while preserving distal branches. Extract a centerline and explicitly review disconnected or spuriously connected segments. Report performance against annotated branches and independent phantoms.",
     "probe": "Which stages could you automate and which need review?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For a synthetic CTA phantom containing a trunk and two branches, seed the trunk, produce a vesselness map, grow connected high-response regions and compare the output with the known branch graph. A small disconnected component may be a real distal branch, not noise.",
+    "sources": [
+      {
+        "title": "scikit-image · Image segmentation tutorial",
+        "url": "https://scikit-image.org/docs/stable/user_guide/tutorial_segmentation.html"
+      },
+      {
+        "title": "Frangi et al. · Multiscale vessel enhancement filtering",
+        "url": "https://research.manchester.ac.uk/en/publications/multiscale-vessel-enhancement-filtering/"
+      },
+      {
+        "title": "DICOM standard · Image plane and patient orientation",
+        "url": "https://dicom.nema.org/Medical/dicom/2023a/output/chtml/part03/sect_C.7.6.2.html"
+      }
+    ]
   },
   {
     "id": 6,
@@ -99,7 +152,14 @@
     "question": "How do graph cuts and active contours segment an image?",
     "answer": "Graph cuts minimize an energy with unary label costs and pairwise smoothness costs; binary submodular cases admit exact min-cut solutions. Active contours evolve a curve or level set using image forces plus regularity; initialization and weak edges matter. Both can incorporate priors but smoothness may erase narrow branches.",
     "probe": "When might an uncertain CNN probability map serve as a unary term?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Imagine one bright vessel next to bone. Graph-cut unary terms prefer vessel-labeled bright pixels; pairwise terms penalize isolated label changes. An active contour initialized inside the lumen expands until image forces and contour regularity balance.",
+    "sources": [
+      {
+        "title": "scikit-image · Segmentation lecture and active contours",
+        "url": "https://scikit-image.org/skimage-tutorials/lectures/4_segmentation.html"
+      }
+    ]
   },
   {
     "id": 7,
@@ -108,7 +168,18 @@
     "question": "How do you derive a vessel centerline, branch graph, and radius from a mask?",
     "answer": "Compute a physical-space distance transform and medial skeleton or trace minimum-cost paths through lumen. Convert junctions and endpoints into graph nodes and degree-two chains into edges; prune spurs cautiously. Estimate radius from distance to boundary, then check branch adjacency, disconnected regions, self-intersections and false shortcuts.",
     "probe": "Connect this to your Canon bronchial anatomy analysis.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "In a circular cross-section with 0.5 mm isotropic pixels, a center point four pixels from the boundary has an approximate 2 mm radius. Skeleton junctions can be represented as graph nodes and physical arc lengths as edge weights.",
+    "sources": [
+      {
+        "title": "scikit-image · Skeletonization example",
+        "url": "https://scikit-image.org/docs/stable/auto_examples/edges/plot_skeleton.html"
+      },
+      {
+        "title": "scikit-image · Morphological filtering examples",
+        "url": "https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html"
+      }
+    ]
   },
   {
     "id": 8,
@@ -117,7 +188,18 @@
     "question": "What are Dice, IoU, sensitivity and precision for segmentation?",
     "answer": "Dice = 2TP/(2TP+FP+FN); IoU = TP/(TP+FP+FN); sensitivity = TP/(TP+FN); precision = TP/(TP+FP). Define how empty masks are scored and report per-case distributions. For thin vessels, also report surface distance, branch recall and usable route rate; high Dice can conceal a missing critical branch.",
     "probe": "Explain why accuracy is misleading with sparse foreground.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "If TP=80, FP=10, FN=20, then Dice=160/190=0.842, IoU=80/110=0.727, sensitivity=0.80 and precision=0.889. A missing small branch may barely change these scores.",
+    "sources": [
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "scikit-image · Image metrics API",
+        "url": "https://scikit-image.org/docs/stable/api/skimage.metrics"
+      }
+    ]
   },
   {
     "id": 9,
@@ -126,7 +208,22 @@
     "question": "What are Hausdorff distance, HD95, and clDice useful for?",
     "answer": "Hausdorff is the maximum nearest-point surface distance and is sensitive to outliers. HD95 uses a high percentile (specify symmetric implementation); use mm, not voxel counts. clDice compares overlap between a mask and the other mask's skeleton in both directions and is topology-sensitive. Neither alone guarantees correct branch graph connectivity.",
     "probe": "How would you score one missing distal artery?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Suppose 99 surface points are 1 mm away and one is 20 mm away. In this directed example max Hausdorff=20 mm while the 95th percentile is 1 mm. clDice would additionally help reveal an interrupted centerline even with high volume overlap.",
+    "sources": [
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "Shit et al. · clDice for tubular structures",
+        "url": "https://arxiv.org/abs/2003.07311"
+      },
+      {
+        "title": "scikit-image · Image metrics API",
+        "url": "https://scikit-image.org/docs/stable/api/skimage.metrics"
+      }
+    ]
   },
   {
     "id": 10,
@@ -135,7 +232,18 @@
     "question": "How would you investigate a segmentation failure at a bifurcation?",
     "answer": "Freeze the data and model versions; inspect acquisition, orientation, annotation and pre/postprocessing. Compare raw probabilities, mask, centerline and graph to independent reference; stratify by diameter, contrast and nearby artifacts. Reproduce a minimal case, test candidate changes on held-out cases and add a regression test with branch-specific acceptance criteria.",
     "probe": "Explain how your OCT sheath detection improvement could be framed similarly.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "If voxel probability is continuous through a bifurcation but the final graph loses one branch, compare the thresholded mask with the graph. This narrows the suspected failure to postprocessing rather than immediately retraining the network.",
+    "sources": [
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "Shit et al. · clDice for tubular structures",
+        "url": "https://arxiv.org/abs/2003.07311"
+      }
+    ]
   },
   {
     "id": 11,
@@ -144,7 +252,14 @@
     "question": "How does a U-Net perform segmentation?",
     "answer": "An encoder downsamples to learn context; a decoder upsamples to recover resolution, combining skip features from the encoder to preserve spatial detail. It outputs logits per pixel or voxel. Train with supervised labels and suitable loss, then apply consistent inference preprocessing. Receptive field, memory, padding and anisotropy affect boundary quality.",
     "probe": "Compare 2D, 2.5D and 3D U-Nets for CTA or OCT.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "A 256×256 image might become 128×128 and 64×64 feature maps in an encoder. On decoding, concatenate matching-resolution encoder features before upsampling toward a 256×256 pixel-label output.",
+    "sources": [
+      {
+        "title": "Ronneberger et al. · Original U-Net paper",
+        "url": "https://arxiv.org/abs/1505.04597"
+      }
+    ]
   },
   {
     "id": 12,
@@ -153,7 +268,22 @@
     "question": "What is the difference between cross-entropy, Dice loss, and focal loss?",
     "answer": "Cross-entropy penalizes incorrect class probabilities locally; class weighting addresses imbalance. Soft Dice loss optimizes overlap and helps sparse classes but its gradients depend on batch composition. Focal loss downweights easy examples by (1−p_t)^γ. Combined losses can help, but choose from validation and inspect calibration and tiny-structure recall.",
     "probe": "Why might pure Dice loss yield poorly calibrated probabilities?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For a true foreground pixel assigned p=0.1, binary CE=−ln(0.1)=2.303; if p=0.9, CE=0.105. With focal gamma=2 and no alpha weighting, the corresponding losses are about 1.865 and 0.00105: the easy example contributes far less.",
+    "sources": [
+      {
+        "title": "PyTorch · CrossEntropyLoss",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.modules.loss.CrossEntropyLoss.html"
+      },
+      {
+        "title": "Shit et al. · clDice for tubular structures",
+        "url": "https://arxiv.org/abs/2003.07311"
+      },
+      {
+        "title": "Lin et al. · Focal loss",
+        "url": "https://arxiv.org/abs/1708.02002"
+      }
+    ]
   },
   {
     "id": 13,
@@ -162,7 +292,14 @@
     "question": "What do convolution stride, dilation, padding and receptive field control?",
     "answer": "Stride sets output sampling and downsampling; padding determines border treatment and spatial size; dilation spreads kernel taps without increasing parameter count. Effective kernel width is d(k−1)+1. Stacked layers expand receptive field, but downsampling can erase thin wires; preserve resolution with skips or multiscale heads.",
     "probe": "For a 3×3 kernel with dilation 2, what is the effective width? 5.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "A 3×3 kernel with dilation 2 spans a 5×5 area using nine weights per input/output channel pair. A stride-2 convolution with suitable padding may halve 256×256 to 128×128, risking loss of a one-pixel wire.",
+    "sources": [
+      {
+        "title": "PyTorch · Conv2d (stride, padding, dilation)",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.modules.conv.Conv2d.html"
+      }
+    ]
   },
   {
     "id": 14,
@@ -171,7 +308,18 @@
     "question": "How should medical image data be split to avoid leakage?",
     "answer": "Split by patient, ideally by site/session as justified, before patching or augmentation; keep related acquisitions in one split. Fit normalization and preprocessing statistics only on training data. Use validation to tune models and lock the independent test set; include temporal and vendor-shift cohorts. Report cases rather than treating correlated slices as independent.",
     "probe": "In OCT, why not split randomly by frames from the same pullback?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "With 100 patients and 50 frames each, assign 70 patients to training, 15 validation and 15 test before extracting patches. Do not put a patient’s adjacent frames in different sets.",
+    "sources": [
+      {
+        "title": "scikit-learn · GroupKFold",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html"
+      },
+      {
+        "title": "scikit-learn · Common pitfalls and data leakage",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+      }
+    ]
   },
   {
     "id": 15,
@@ -180,7 +328,14 @@
     "question": "How do augmentation and transfer learning help with limited labels?",
     "answer": "Apply label-consistent spatial transforms and physically plausible changes in intensity, noise, dose or orientation. Transfer learning can accelerate convergence, but natural-image features may transfer imperfectly across modalities. Use realistic synthetic data and semi-supervised approaches only after checking domain mismatch; evaluate on untouched patient cohorts.",
     "probe": "Which fluoroscopy augmentations could inadvertently alter tip identity?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Rotate the input and mask together; interpolate continuous intensities linearly and categorical masks with nearest neighbor. An independently rotated mask trains the model on incorrect labels.",
+    "sources": [
+      {
+        "title": "PyTorch · Transfer learning tutorial",
+        "url": "https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial"
+      }
+    ]
   },
   {
     "id": 16,
@@ -189,7 +344,14 @@
     "question": "How would you estimate or calibrate segmentation uncertainty?",
     "answer": "Separate aleatoric noise from epistemic uncertainty conceptually; ensembles or MC dropout approximate model uncertainty, but are costly and not guarantees. Assess predictive reliability with reliability diagrams, Brier score or ECE, and error versus coverage on external data. Calibrate on validation only; output uncertainty/visibility and abstain on difficult regions per verified requirements.",
     "probe": "What if the model is confidently wrong in an unseen scanner domain?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "If 100 comparable held-out predictions have confidence near 0.8, approximately 80 should be correct under good calibration for that prediction event. If only 55 are correct, the confidence is overoptimistic in that bin.",
+    "sources": [
+      {
+        "title": "scikit-learn · Probability calibration",
+        "url": "https://scikit-learn.org/stable/modules/calibration.html"
+      }
+    ]
   },
   {
     "id": 17,
@@ -198,7 +360,22 @@
     "question": "How would you handle class imbalance and thin-structure discontinuity?",
     "answer": "Use class-weighted CE/focal or Dice combined with topology-aware supervision, sample positive patches and hard negatives, and keep high enough resolution. Consider centerline auxiliary targets or connectivity losses. Evaluate both false connections and broken branches, and tune operating points to the task's cost of errors.",
     "probe": "A mask can be connected and still wrong. Give an example.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "A foreground occupying 1% of pixels can yield 99% accuracy from an all-background classifier but has zero foreground recall. Measure class-specific and branch-level performance, not accuracy alone.",
+    "sources": [
+      {
+        "title": "Shit et al. · clDice for tubular structures",
+        "url": "https://arxiv.org/abs/2003.07311"
+      },
+      {
+        "title": "PyTorch · CrossEntropyLoss",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.modules.loss.CrossEntropyLoss.html"
+      },
+      {
+        "title": "Lin et al. · Focal loss",
+        "url": "https://arxiv.org/abs/1708.02002"
+      }
+    ]
   },
   {
     "id": 18,
@@ -207,7 +384,22 @@
     "question": "How do you decide whether classical CV or deep learning is appropriate?",
     "answer": "Start with the task, data availability, failure costs and latency budget. Classical methods can be interpretable and data-efficient in controlled acquisitions; DL can learn complex patterns but needs diverse data and validation. Compare on identical held-out cases, runtime and failure slices, then consider a hybrid with geometry constraints and a confidence gate.",
     "probe": "Use your hyperspectral sensor down-selection or OCT example.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Compare a Frangi-plus-threshold baseline with a U-Net on the same patient-separated phantom/replay cases. Report branch recall, false connections, p99 processing latency and abstention rate, then choose using the requirements.",
+    "sources": [
+      {
+        "title": "scikit-image · Image segmentation tutorial",
+        "url": "https://scikit-image.org/docs/stable/user_guide/tutorial_segmentation.html"
+      },
+      {
+        "title": "Ronneberger et al. · Original U-Net paper",
+        "url": "https://arxiv.org/abs/1505.04597"
+      },
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      }
+    ]
   },
   {
     "id": 19,
@@ -216,7 +408,18 @@
     "question": "How would you deploy a PyTorch segmentation model onto edge compute?",
     "answer": "Freeze model and preprocessing versions, use eval/inference mode, export and validate via ONNX or a supported runtime if appropriate. Test shape/dtype/operator compatibility and numerical parity against the reference. Profile full pipeline, minimize host/device copies, and evaluate FP16 or INT8 with task-level accuracy criteria. Lock artifacts and verify failure handling on target hardware.",
     "probe": "Discuss how your PSI OCT pipeline could move from prototype to C++ integration.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Save a golden image and its reference logits; run the exported runtime on the same preprocessing and compare logits, masks and latency. A small FP16 logit change near the threshold may alter a thin branch despite good mean numerical agreement.",
+    "sources": [
+      {
+        "title": "ONNX Runtime · Documentation and deployment",
+        "url": "https://onnxruntime.ai/docs/"
+      },
+      {
+        "title": "PyTorch · CUDA semantics and asynchronous timing",
+        "url": "https://docs.pytorch.org/docs/stable/notes/cuda"
+      }
+    ]
   },
   {
     "id": 20,
@@ -225,7 +428,22 @@
     "question": "What would you do if a model performed well internally but failed at a new hospital?",
     "answer": "Reproduce with de-identified, governed samples; check geometry, acquisition, population, labels and preprocessing. Slice errors by scanner, anatomy and artifacts; distinguish covariate shift from labeling or concept shift. Evaluate conservative fallback and recalibration; use authorized new training data if needed and independently validate before a controlled release.",
     "probe": "What signals would trigger degraded mode before retraining is possible?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "If performance drops only on a new scanner with different pixel spacing, check whether preprocessing uses physical dimensions before assuming the model needs retraining. Lock the original model and test the hypothesis on labeled cases.",
+    "sources": [
+      {
+        "title": "scikit-learn · Common pitfalls and data leakage",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+      },
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "NIST · AI Risk Management Framework",
+        "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+      }
+    ]
   },
   {
     "id": 21,
@@ -234,7 +452,14 @@
     "question": "Compare rigid, affine and deformable registration.",
     "answer": "Rigid uses rotation and translation (6 DOF in 3D); preserves distances. Affine adds scale and shear (12 parameters in 3D), preserving parallel lines. Deformable registration estimates spatially varying displacement and needs regularization to discourage implausible folding. Choose the least flexible transform compatible with physics and measure independent target error.",
     "probe": "Why might a rigid head registration still miss a displaced vessel?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Rigid can rotate a vessel tree by 10° and translate it 5 mm without altering interpoint distances. Affine can stretch one axis by 10%; a deformable field may move one region while leaving another almost unchanged.",
+    "sources": [
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
+      }
+    ]
   },
   {
     "id": 22,
@@ -243,7 +468,14 @@
     "question": "How do SSD, normalized cross-correlation and mutual information differ?",
     "answer": "SSD assumes corresponding intensity values; NCC tolerates linear intensity scaling/offset after centering; mutual information estimates shared statistical dependence from joint intensity distributions, helpful for multimodal scans. All can fail with low overlap, artifacts or repetitive structure. Use appropriate masks, initialization and independent landmarks.",
     "probe": "Which objective would you try for OCT–angiogram registration?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For I=[1,2,3] and J=[12,14,16], SSD is 434, yet NCC=1 because J=2I+10. Mutual information can capture more general statistical relationships, though an estimate from only three samples is unreliable.",
+    "sources": [
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
+      }
+    ]
   },
   {
     "id": 23,
@@ -252,7 +484,22 @@
     "question": "How do you solve point-based rigid registration with SVD?",
     "answer": "With correspondences, subtract centroids, form cross-covariance H=Σ(a−ā)(b−b̄)^T and SVD H=UΣV^T. For mapping a to b, R=V diag(1,1,det(VU^T)) U^T; t=b̄−Rā. Correct reflection and check geometric conditioning; use weighted/robust fitting when needed.",
     "probe": "What happens when fiducials are collinear?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Take three noncollinear landmarks and translate each by (3,−2,1) mm without rotation. After centering the point sets coincide, giving R=I and t=(3,−2,1) mm (in an exact nondegenerate rigid fit).",
+    "sources": [
+      {
+        "title": "Modern Robotics · Homogeneous transformation matrices",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/"
+      },
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
+      },
+      {
+        "title": "Arun et al. · Least-squares fitting of two 3D point sets",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21869429/"
+      }
+    ]
   },
   {
     "id": 24,
@@ -261,7 +508,14 @@
     "question": "Explain ICP and how it can fail.",
     "answer": "Iterative closest point alternates correspondence assignment and transform estimation, often with point-to-point or point-to-plane residuals. It is local and susceptible to poor initialization, symmetry, partial overlap and outliers. Use coarse alignment, filtering, robust weights, convergence checks and independent target verification.",
     "probe": "Why can low ICP residual coexist with incorrect room calibration?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Two identical parallel structures can cause ICP to align the wrong branch even though nearest-neighbor residuals become small. A coarse pose estimate or identifiable landmarks helps disambiguate.",
+    "sources": [
+      {
+        "title": "Open3D · ICP registration tutorial",
+        "url": "https://www.open3d.org/docs/latest/tutorial/pipelines/icp_registration.html"
+      }
+    ]
   },
   {
     "id": 25,
@@ -270,7 +524,22 @@
     "question": "What is the difference between fiducial registration error and target registration error?",
     "answer": "FRE describes residual after fitting fiducials; TRE is error at independent target locations in the registered space. TRE depends on fiducial geometry, localization uncertainty and distance from fiducial centroid. A small FRE does not ensure small TRE. Evaluate at relevant branch locations or independently tracked phantom targets.",
     "probe": "How would you place landmarks to validate navigation accuracy?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "A fit may have 0.3 mm FRE at clustered fiducials yet 3 mm TRE at an independently marked distant point. Treat the latter as separate evidence rather than predicting it from FRE alone.",
+    "sources": [
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
+      },
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "Fitzpatrick et al. · Predicting rigid registration error",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/9874293/"
+      }
+    ]
   },
   {
     "id": 26,
@@ -279,7 +548,18 @@
     "question": "How would you register a 3D CTA to intraoperative 2D fluoroscopy?",
     "answer": "Initialize using patient/table and calibrated projection geometry; generate DRRs or project vessel/landmark features. Optimize pose with similarity or robust reprojection error, using suitable multiresolution strategy and geometry. Single-view pose may be ambiguous; multiple views or known structures help. Verify local TRE and detect changes in C-arm/table or anatomy.",
     "probe": "What additional metadata would you request from the imaging vendor?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "In a phantom, project a known CT volume at several candidate angles, compare the synthetic images with the acquired projection, then optimize orientation/translation and check held-out landmarks. A single plausible overlay is not sufficient.",
+    "sources": [
+      {
+        "title": "Gopalakrishnan et al. · DiffPose (CVPR 2024)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      }
+    ]
   },
   {
     "id": 27,
@@ -288,7 +568,18 @@
     "question": "What is a multiresolution registration strategy?",
     "answer": "Build image pyramids with anti-aliasing, estimate large transforms at coarse scale, then refine at finer resolutions. Use physical coordinate transforms and consistent interpolation. This improves capture range and speed but coarse representations may lose thin vessels. Check objective landscape, convergence and independent accuracy.",
     "probe": "How would you diagnose optimizer convergence to a wrong branch?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Downsample a 512×512 image to 128×128 for coarse optimization, refine at 256×256, then at 512×512. A 4-pixel displacement at coarse scale is 16 original pixels; preserve physical geometry across levels.",
+    "sources": [
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
+      },
+      {
+        "title": "Gopalakrishnan et al. · DiffPose (CVPR 2024)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      }
+    ]
   },
   {
     "id": 28,
@@ -297,7 +588,18 @@
     "question": "How do resampling and interpolation affect registration and masks?",
     "answer": "To produce a fixed-grid output, map each output coordinate through the inverse moving-to-fixed transform and sample moving intensities. Linear or spline interpolation suits continuous images; nearest-neighbor is common for categorical labels. Handle outside-FOV values, spacing and direction; avoid repeated resampling that increases blur.",
     "probe": "What is the risk of using cubic interpolation directly on integer class IDs?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Between label values 0 and 2, linear interpolation halfway returns 1, potentially inventing a third label. Nearest neighbor returns an existing label. For scalar intensities, linear interpolation may be appropriate.",
+    "sources": [
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
+      },
+      {
+        "title": "DICOM standard · Image plane and patient orientation",
+        "url": "https://dicom.nema.org/Medical/dicom/2023a/output/chtml/part03/sect_C.7.6.2.html"
+      }
+    ]
   },
   {
     "id": 29,
@@ -306,7 +608,18 @@
     "question": "How would you assess deformable registration quality?",
     "answer": "Compare independent landmarks and region boundaries, inspect smoothness and displacements, and compute Jacobian determinants; negative values flag folds in mappings expected to be invertible. Check inverse consistency and physical plausibility, especially along deforming vessels. No one metric is sufficient; define invalid regions and uncertainty.",
     "probe": "Use your endoscopy tissue-deformation background if asked.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For the synthetic deformation x′=−x, y′=y, z′=z, the Jacobian determinant is −1, indicating an orientation reversal. For x′=2x, y′=y, z′=z it is +2, doubling local volume.",
+    "sources": [
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
+      },
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      }
+    ]
   },
   {
     "id": 30,
@@ -315,7 +628,18 @@
     "question": "How would you detect stale registration during a procedure?",
     "answer": "Version transforms and their calibration context; monitor table/C-arm movement, repositioning, projection consistency and independent landmarks. Attach timestamps and validity limits; reject stale or incompatible transforms, and raise a state requesting re-registration or clinician confirmation as specified. Validate detection time with injected motion and geometry changes.",
     "probe": "Sketch a state machine with valid, degraded and invalid states.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "A transform estimated at 10:00 and then used after a simulated table translation should be marked invalid until the updated geometry is established. Wall-clock age alone cannot detect this event.",
+    "sources": [
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
+      },
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      }
+    ]
   },
   {
     "id": 31,
@@ -324,7 +648,14 @@
     "question": "What is the pinhole camera model and the role of intrinsics/extrinsics?",
     "answer": "A 3D point X transforms into camera coordinates with R,t; its homogeneous image coordinates satisfy s[u,v,1]^T=K[R t][X,1]^T. K holds focal lengths, principal point and skew where applicable; lens distortion is modeled separately. Extrinsics define pose relative to a named frame. Calibrate, verify reprojection and validate independent spatial error.",
     "probe": "How do pixel coordinates differ from patient millimeters?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "With fx=fy=800 px, principal point (320,240) and camera point (50,−25,500) mm, the ideal pixel is (400,200). Doubling Z while holding X,Y fixed halves the offset from the principal point.",
+    "sources": [
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      }
+    ]
   },
   {
     "id": 32,
@@ -333,7 +664,14 @@
     "question": "How does rectified stereo recover depth?",
     "answer": "With matched points in rectified views, disparity d=x_L−x_R and depth Z=fB/d, where f is in pixels and baseline B in physical units. Depth uncertainty grows roughly as Z²σ_d/(fB). Textureless/reflective surfaces, occlusions and small disparities hurt reliability. Reject inconsistent matches and compare against independent ground truth.",
     "probe": "For f=800 px, B=0.1 m and d=40 px, depth is 2 m.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "With f=800 px, B=60 mm and disparity 40 px, Z=1200 mm. At disparity 20 px, Z=2400 mm; a one-pixel disparity error gives approximately 30 mm versus 120 mm depth error respectively.",
+    "sources": [
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      }
+    ]
   },
   {
     "id": 33,
@@ -342,7 +680,18 @@
     "question": "Compare stereo, structured light, time-of-flight, and LiDAR.",
     "answer": "Passive stereo uses image correspondence and needs texture; structured light projects a known pattern and can struggle in strong ambient light or specular areas. ToF measures pulse delay or modulation phase and can suffer multipath; scanning LiDAR samples range and may leave sparse or occluded regions. Compare range, accuracy, coverage, latency, lighting, eye safety and integration constraints in the actual OR.",
     "probe": "What sensor would you test first for draped equipment, and why?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "To compare sensors, imagine a matte textured block, a shiny curved surface and a blank wall. Stereo may fail on the wall; structured light may lose pattern contrast; ToF can show multipath near corners. Test the actual devices rather than assuming the ranking.",
+    "sources": [
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      },
+      {
+        "title": "IDS · Technical comparison of stereo, structured light and ToF",
+        "url": "https://en.ids-imaging.com/technical-articles-details/items/tof-stereo-vision-structured-light.html"
+      }
+    ]
   },
   {
     "id": 34,
@@ -351,7 +700,22 @@
     "question": "How would you benchmark a depth camera for robotic collision perception?",
     "answer": "Define working range, field of view, surfaces, lighting, motion and expected clearance based on system needs. Use calibrated reference targets/geometry to measure depth bias, precision, missing data, temporal jitter and false-free-space rate; vary setup and occlusions. Measure timestamp age and robustness after restart. Unknown space must not be silently treated as free.",
     "probe": "Describe a vendor-neutral test matrix and acceptance criteria.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Place a known planar target at a set of ranges and angles; compute signed distance error, spread and percentage invalid. Repeat under motion and lighting changes and check that unknown space is never interpreted as observed free space.",
+    "sources": [
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      },
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "IDS · Technical comparison of stereo, structured light and ToF",
+        "url": "https://en.ids-imaging.com/technical-articles-details/items/tof-stereo-vision-structured-light.html"
+      }
+    ]
   },
   {
     "id": 35,
@@ -360,7 +724,18 @@
     "question": "How do you create a point cloud from a depth image?",
     "answer": "For undistorted pixel (u,v) with axial depth Z, x=(u−cx)Z/fx and y=(v−cy)Z/fy; transform [x,y,Z] into the target frame. Range-along-ray sensors require conversion to axial depth. Reject invalid or low-confidence measurements and account for calibration. Downsample by voxel grids if needed but preserve critical clearance geometry.",
     "probe": "How would you handle holes in a reflective surface?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "With cx=320, cy=240, fx=fy=800 and Z=1000 mm, pixel (400,280) maps to (100,50,1000) mm in the camera frame.",
+    "sources": [
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      },
+      {
+        "title": "DICOM standard · Image plane and patient orientation",
+        "url": "https://dicom.nema.org/Medical/dicom/2023a/output/chtml/part03/sect_C.7.6.2.html"
+      }
+    ]
   },
   {
     "id": 36,
@@ -369,7 +744,18 @@
     "question": "What is hand-eye calibration?",
     "answer": "When a camera is attached to a moving robot, relative motions can yield AX=XB, where A and B represent corresponding robot and camera relative motions and X is the fixed hand-eye transform (depending on convention). Solve from diverse rotations/translations; avoid degenerate motion and synchronize measurements. Verify on held-out robot poses and known targets.",
     "probe": "Contrast eye-in-hand with a fixed eye-to-base camera setup.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "A robot moves through several poses with rotations around different axes while observing a fixed target. Solve for a single camera-to-tool transform and check projection of target points using poses omitted from fitting.",
+    "sources": [
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      },
+      {
+        "title": "Modern Robotics · Homogeneous transformation matrices",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/"
+      }
+    ]
   },
   {
     "id": 37,
@@ -378,7 +764,14 @@
     "question": "How do homogeneous transforms compose?",
     "answer": "Define T_AB as mapping coordinates from B into A. Then T_AC=T_AB T_BC; T_BA=T_AB^−1. For a rigid transform inverse, R becomes R^T and translation becomes −R^T t. Multiplication order matters; track units, handedness, timestamp and frame names. Test identity, round-trip and known fixtures.",
     "probe": "Draw camera, robot base, patient and C-arm frames.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "With T_AB translating by (5,0,0) and T_BC translating by (0,3,0), their composition maps the C origin to (5,3,0) in A. Rotations and translations generally cannot be reordered.",
+    "sources": [
+      {
+        "title": "Modern Robotics · Homogeneous transformation matrices",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/"
+      }
+    ]
   },
   {
     "id": 38,
@@ -387,7 +780,22 @@
     "question": "How would you represent occupied and unobserved space for motion planning?",
     "answer": "Use a voxel occupancy grid, point-cloud map or TSDF/ESDF depending on speed and geometry needs. Fuse calibrated measurements with uncertainty, keeping free, occupied and unknown distinct; a TSDF truncates signed distance near surfaces while an ESDF supports clearance queries. Inflate obstacles based on error and dynamics; handle stale observations conservatively.",
     "probe": "Why is an unobserved region not evidence of clearance?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "A depth ray observes empty space before its first valid surface return. Voxels behind that surface remain unknown unless observed elsewhere; do not mark them free from the absence of a return.",
+    "sources": [
+      {
+        "title": "Open3D · ICP registration tutorial",
+        "url": "https://www.open3d.org/docs/latest/tutorial/pipelines/icp_registration.html"
+      },
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      },
+      {
+        "title": "OctoMap · 3D occupancy mapping documentation",
+        "url": "https://octomap.github.io/octomap/doc/"
+      }
+    ]
   },
   {
     "id": 39,
@@ -396,7 +804,14 @@
     "question": "How would you estimate uncertainty in a 3D triangulated tip?",
     "answer": "Use calibrated projection matrices and corresponding 2D observations. Linear triangulation provides initialization; refine by reprojection error. Propagate 2D localization and calibration covariance through the Jacobian or Monte Carlo; near-parallel rays and skewed timestamps make depth poorly observable. Report covariance and reject ill-conditioned solutions.",
     "probe": "Why is epipolar consistency necessary but not sufficient?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "With two nearly parallel projection rays, a small pixel displacement moves their intersection substantially along depth. In a synthetic benchmark vary the view separation while holding feature noise constant and estimate the resulting covariance.",
+    "sources": [
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      }
+    ]
   },
   {
     "id": 40,
@@ -405,7 +820,22 @@
     "question": "How do vessel-route planning and external robot motion planning differ?",
     "answer": "Vessel routes traverse a centerline graph with branch, caliber, curvature and clinical constraints; shortest path can use Dijkstra or A*. Arm trajectories operate in configuration space with kinematics, collision clearance, joint limits and field-direction requirements; use appropriate constrained planning. Perception must publish uncertainty and occupancy to both, not equate the two tasks.",
     "probe": "Explain the interface you would define with motion planning engineers.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "A shortest vessel-centerline route may prefer a small-radius sharp branch if length is the only edge cost. Add feasibility constraints; outside-body arm planning separately checks swept volume and joint limits.",
+    "sources": [
+      {
+        "title": "Modern Robotics · Homogeneous transformation matrices",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/"
+      },
+      {
+        "title": "scikit-image · Skeletonization example",
+        "url": "https://scikit-image.org/docs/stable/auto_examples/edges/plot_skeleton.html"
+      },
+      {
+        "title": "OctoMap · 3D occupancy mapping documentation",
+        "url": "https://octomap.github.io/octomap/doc/"
+      }
+    ]
   },
   {
     "id": 41,
@@ -414,7 +844,18 @@
     "question": "How would you detect a guidewire tip on fluoroscopy?",
     "answer": "Start with a ridge/line filter and temporal association as an interpretable baseline. Compare with heatmap keypoint or segmentation networks trained on diverse tools, dose and views. Distinguish tip versus shaft, guidewire versus catheter, and visible versus occluded states. Evaluate pixel/mm errors, identity swaps, branch errors, valid coverage and runtime.",
     "probe": "Explain how OCT segmentation experience transfers to fluoroscopy despite domain differences.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For a replay sequence, annotate tip coordinates and visibility independently of shaft segmentation. Evaluate localization only where visible and separately measure the model's false visible rate during occlusion.",
+    "sources": [
+      {
+        "title": "scikit-image · Filters API (Gaussian, median, ridge filters)",
+        "url": "https://scikit-image.org/docs/stable/api/skimage.filters.html"
+      },
+      {
+        "title": "OpenCV · Object tracking and optical flow API",
+        "url": "https://docs.opencv.org/4.x/dc/d6b/group__video__track.html"
+      }
+    ]
   },
   {
     "id": 42,
@@ -423,7 +864,14 @@
     "question": "What does a Kalman filter do?",
     "answer": "Predict state and covariance with a motion model, then incorporate measurements using innovation weighted by modeled noise. For linear Gaussian assumptions it gives an optimal minimum-mean-square estimate; EKF linearizes nonlinear models. Tune process/measurement noise from data, gate inconsistent observations and increase uncertainty during lost tracking.",
     "probe": "What happens when the measurement covariance is increased?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For scalar prediction x=10, variance P=4, measurement z=13 with R=1, gain K=4/(4+1)=0.8. The updated estimate is 12.4 and variance is 0.8 under the scalar linear model.",
+    "sources": [
+      {
+        "title": "Welch and Bishop · Introduction to the Kalman filter",
+        "url": "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html"
+      }
+    ]
   },
   {
     "id": 43,
@@ -432,7 +880,18 @@
     "question": "When would you use particle filtering or multi-hypothesis tracking instead of an EKF?",
     "answer": "A single Gaussian may span two distinct plausible vessel branches and put its mean in impossible anatomy. Particles or multiple hypotheses retain separate modes, score them using measurement likelihood and feasible transitions, and prune with care. Costs include compute and degeneracy; preserve sufficient hypotheses and expose ambiguity rather than falsely committing.",
     "probe": "How would a new biplane view resolve branch ambiguity?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "If two branch hypotheses have probabilities 0.6 and 0.4, their coordinate average may lie outside the vessel. Maintain the two hypotheses separately and update weights as additional views arrive.",
+    "sources": [
+      {
+        "title": "Welch and Bishop · Introduction to the Kalman filter",
+        "url": "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html"
+      },
+      {
+        "title": "Arulampalam et al. · Particle filtering tutorial",
+        "url": "https://mediawiki.isr.ist.utl.pt/images/7/7d/Arulampalam%2C02.pdf"
+      }
+    ]
   },
   {
     "id": 44,
@@ -441,7 +900,22 @@
     "question": "How would you fuse single-plane fluoro, 3D vessel priors, and guidewire insertion encoder data?",
     "answer": "Use projected tip residuals with a graph-constrained state describing branch and arc length. Encoder motion is a prior, not direct tip displacement because of slack, slip and buckling. Maintain candidate branch hypotheses and uncertainty; synchronize data and incorporate calibration error. If the state is unobservable, report ambiguity and inhibit unsupported automatic actions according to requirements.",
     "probe": "Explain the difference between an observation and a prior.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "An encoder records 5 mm insertion while projected tip movement is negligible. A plausible explanation is slack; do not force a 5 mm tip displacement without corroborating image evidence.",
+    "sources": [
+      {
+        "title": "Welch and Bishop · Introduction to the Kalman filter",
+        "url": "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html"
+      },
+      {
+        "title": "Gopalakrishnan et al. · DiffPose (CVPR 2024)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "Arulampalam et al. · Particle filtering tutorial",
+        "url": "https://mediawiki.isr.ist.utl.pt/images/7/7d/Arulampalam%2C02.pdf"
+      }
+    ]
   },
   {
     "id": 45,
@@ -450,7 +924,18 @@
     "question": "How do you associate two camera or fluoroscopy frames correctly?",
     "answer": "Use acquisition timestamps in synchronized clock domains, not arrival order; validate IDs and projection configurations. Pair within a justified skew bound or interpolate states where the motion model is valid. Apply epipolar and temporal consistency, track missing/late frames, and propagate pairing uncertainty. Do not form a 3D coordinate from arbitrary nearest arrivals.",
     "probe": "At 10 mm/s, 50 ms skew could mean 0.5 mm motion.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "For two frames acquired 12 ms apart and an illustrative 50 mm/s motion, temporal mismatch alone can introduce 0.6 mm displacement. Compare that with the allocation for synchronization error.",
+    "sources": [
+      {
+        "title": "Welch and Bishop · Introduction to the Kalman filter",
+        "url": "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html"
+      },
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      }
+    ]
   },
   {
     "id": 46,
@@ -459,7 +944,14 @@
     "question": "What is the difference between optical flow and feature matching?",
     "answer": "Optical flow estimates motion between images assuming brightness constancy or learned alternatives; sparse Lucas–Kanade uses a local linear approximation and dense methods estimate per-pixel motion. Feature matching links descriptors across frames and can tolerate larger motions with robust geometry. Low texture, occlusion and contrast injection violate assumptions; track confidence and reinitialize.",
     "probe": "Why might apparent wire motion differ from actual 3D motion?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Track a textured point across two nearby frames with Lucas–Kanade; for a much larger displacement test descriptor matching with a geometric outlier rejection step. Compare both on known synthetic translations.",
+    "sources": [
+      {
+        "title": "OpenCV · Object tracking and optical flow API",
+        "url": "https://docs.opencv.org/4.x/dc/d6b/group__video__track.html"
+      }
+    ]
   },
   {
     "id": 47,
@@ -468,7 +960,22 @@
     "question": "Two views disagree at a bifurcation. What is your response?",
     "answer": "Check time sync, calibration/configuration, identity and visibility, then compare multi-view reprojection likelihoods. Keep alternative branches rather than averaging incompatible solutions; quantify uncertainty and publish degraded/invalid status if not resolved. Follow a verified controlled transition and clinician interface; replay the disagreement to test detection and recovery.",
     "probe": "What would you log to support root-cause analysis?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Replay mismatched timestamp pairs and compare the disagreement before/after correct pairing. If uncertainty persists, report invalid rather than silently choosing the confident-looking branch.",
+    "sources": [
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      },
+      {
+        "title": "Welch and Bishop · Introduction to the Kalman filter",
+        "url": "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html"
+      },
+      {
+        "title": "Arulampalam et al. · Particle filtering tutorial",
+        "url": "https://mediawiki.isr.ist.utl.pt/images/7/7d/Arulampalam%2C02.pdf"
+      }
+    ]
   },
   {
     "id": 48,
@@ -477,7 +984,22 @@
     "question": "How do you determine an acceptable localization error budget?",
     "answer": "Work backward from a clinically relevant branch decision and device envelope with systems/clinical/controls engineers. Allocate errors to segmentation, registration, calibration, tracking and motion-age terms; combine independent random terms via covariance and bound correlated or systematic errors separately. Validate total error at relevant targets and track valid coverage, not just mean.",
     "probe": "Illustrative: 150 ms at 10 mm/s contributes 1.5 mm motion; not a product limit.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Independent zero-mean standard deviations of 0.5 and 0.8 mm combine to sqrt(0.25+0.64)=0.94 mm. A fixed 0.4 mm bias must be treated separately; do not assume independence for correlated errors.",
+    "sources": [
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "Welch and Bishop · Introduction to the Kalman filter",
+        "url": "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html"
+      },
+      {
+        "title": "Fitzpatrick et al. · Predicting rigid registration error",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/9874293/"
+      }
+    ]
   },
   {
     "id": 49,
@@ -486,7 +1008,18 @@
     "question": "What should a real-time perception message contain?",
     "answer": "Include frame ID, calibrated coordinate frame, acquisition timestamp, sequence ID, transform/model versions, tip position/tangent, uncertainty or candidate branches, visibility, estimate age and explicit health/status. Specify units, validity and compatibility; separate last known estimate from current valid measurement. Test consumer behavior for stale or degraded messages.",
     "probe": "How do you version this interface while supporting legacy consumers?",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "An illustrative message includes frame=42, acquisition=1000 ms monotonic, transform_version=7, model_version=3, position_mm=(1,2,3), status=invalid. Downstream must not use the position as valid merely because it is numeric.",
+    "sources": [
+      {
+        "title": "Modern Robotics · Homogeneous transformation matrices",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/"
+      },
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      }
+    ]
   },
   {
     "id": 50,
@@ -495,7 +1028,18 @@
     "question": "How would you evaluate a complete navigation perception pipeline?",
     "answer": "Use independent 2D/3D ground truth with synchronized replay, then phantoms and appropriate system testing. Predefine per-anatomy/site metrics: tip and tangent error, TRE, wrong-branch events, valid coverage, reacquisition time, latency/age percentiles and fallback behavior. Stratify hard conditions and compare baselines; measure workflow and fault transitions rather than infer clinical benefit from bench results.",
     "probe": "Use your Canon and SpectraWAVE projects to explain end-to-end validation.",
-    "area": "Imaging & perception"
+    "area": "Imaging & perception",
+    "example": "Test a replay and phantom under low contrast, lost frames, motion and deliberate calibration offsets. Report separate valid-coverage and localization-error distributions; computing error only on successful cases can conceal failures.",
+    "sources": [
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      }
+    ]
   },
   {
     "id": 51,
@@ -504,7 +1048,14 @@
     "question": "What is the difference between a list, tuple, dictionary and set in Python?",
     "answer": "A list is an ordered mutable sequence; tuple is immutable as a container, though its elements can be mutable; dict maps hashable keys to values and preserves insertion order in modern Python; set stores unique hashable values without a promised iteration order. Average membership is O(1) for dict/set versus O(n) for list. Use arrays for dense numeric data.",
     "probe": "Which container would map timestamped frame IDs to metadata?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Use frames=[f1,f2] for ordered images, shape=(512,512) for fixed dimensions, calibration={'camera1': matrix} for keyed lookup and seen={42,43} for unique frame IDs. A tuple containing a list still permits the list to mutate.",
+    "sources": [
+      {
+        "title": "Python tutorial · Data structures",
+        "url": "https://docs.python.org/3/tutorial/datastructures.html"
+      }
+    ]
   },
   {
     "id": 52,
@@ -513,7 +1064,18 @@
     "question": "Explain Python assignment, shallow copy and deep copy.",
     "answer": "Assignment binds a name to an object, not copies it. copy.copy copies the outer container while nested mutable references remain shared; copy.deepcopy recursively copies with memoization and may be expensive or unsuitable for external resources. NumPy slicing often returns a view; explicitly copy when ownership or mutation requires it.",
     "probe": "What does b=a followed by b.append(x) do to list a?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "a=[[1],[2]]; b=a.copy(); b[0].append(9) changes a[0] to [1,9], because the nested list is shared. copy.deepcopy(a) creates separate nested lists for these ordinary lists.",
+    "sources": [
+      {
+        "title": "Python library · Shallow and deep copy",
+        "url": "https://docs.python.org/3/library/copy.html"
+      },
+      {
+        "title": "NumPy · Copies and views",
+        "url": "https://numpy.org/doc/stable/user/basics.copies.html"
+      }
+    ]
   },
   {
     "id": 53,
@@ -522,7 +1084,14 @@
     "question": "Why are mutable default arguments dangerous?",
     "answer": "Defaults are evaluated once when the function is defined. For def f(x, cache=[]), calls without cache share the same list unexpectedly. Use def f(x, cache=None): then create a new list if cache is None; make shared state explicit if intentional.",
     "probe": "Test two calls and explain how accidental state can affect replay determinism.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Calling add(1) then add(2) with def add(x, items=[]): items.append(x); return items returns a shared list. With items=None and a new list each call, the second result is [2].",
+    "sources": [
+      {
+        "title": "Python tutorial · Control flow and default arguments",
+        "url": "https://docs.python.org/3/tutorial/controlflow.html"
+      }
+    ]
   },
   {
     "id": 54,
@@ -531,7 +1100,14 @@
     "question": "What is a generator, and why use it for large imaging datasets?",
     "answer": "A generator lazily yields values and retains execution state, so sequential batches need not all reside in memory. It is generally single-pass; if repeated traversal is needed, recreate it or use an iterable. Ensure open resources are closed, and handle partial failures and backpressure in a streaming loader.",
     "probe": "Sketch a frame iterator: yield timestamp, image, metadata per record.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A generator yielding one 512×512 float32 image at a time need hold roughly 1 MiB per image rather than about 1 GiB for 1024 images, excluding other buffers. It does not automatically cache or parallelize the process.",
+    "sources": [
+      {
+        "title": "Python tutorial · Classes, iterators and generators",
+        "url": "https://docs.python.org/3/tutorial/classes.html"
+      }
+    ]
   },
   {
     "id": 55,
@@ -540,7 +1116,18 @@
     "question": "How does a Python context manager improve reliability?",
     "answer": "A with statement calls __enter__ and __exit__; the latter runs even if the body raises after successful entry. Use it for files, locks, temporary resources or inference contexts. Do not suppress errors accidentally; implement cleanup and handle partial initialization correctly.",
     "probe": "Example: with open(path, \"rb\") as f: data = f.read().",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "with open('metadata.json') as f: data = json.load(f). If decoding raises, the file still closes. Likewise use with lock: to release a lock on exceptions after successful acquisition.",
+    "sources": [
+      {
+        "title": "Python library · Context managers",
+        "url": "https://docs.python.org/3/library/contextlib.html"
+      },
+      {
+        "title": "Python tutorial · Errors and exceptions",
+        "url": "https://docs.python.org/3/tutorial/errors.html"
+      }
+    ]
   },
   {
     "id": 56,
@@ -549,7 +1136,18 @@
     "question": "What are NumPy shape, dtype, strides and contiguity?",
     "answer": "Shape describes dimensions; dtype defines element type/size; strides are byte steps along axes. Transposes and slices can share storage and be non-contiguous. Native libraries often expect a particular layout and dtype, so verify or use np.ascontiguousarray when needed; track ownership and avoid unnecessary copies.",
     "probe": "Why might a cropped image fail an interface expecting contiguous uint8?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "For a C-contiguous float32 array with shape (2,3), strides are (12,4) bytes. Transposing yields (3,2) with strides (4,12), typically a non-contiguous view of the same buffer.",
+    "sources": [
+      {
+        "title": "NumPy · Copies and views",
+        "url": "https://numpy.org/doc/stable/user/basics.copies.html"
+      },
+      {
+        "title": "NumPy · Data types",
+        "url": "https://numpy.org/doc/stable/user/basics.types.html"
+      }
+    ]
   },
   {
     "id": 57,
@@ -558,7 +1156,18 @@
     "question": "What are broadcasting and vectorization, and what can go wrong?",
     "answer": "NumPy broadcasts compatible trailing dimensions (equal or 1); vectorization moves loops into efficient compiled kernels. It can allocate huge intermediate arrays, silently operate along the wrong axis or overflow integer types. Assert shapes/dtypes, use suitable accumulation precision, and profile memory as well as runtime.",
     "probe": "How can you normalize each channel of an H×W×C array?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "An image of shape (480,640,3) minus a mean array of shape (3,) subtracts one value per channel. A shape of (480,640) is not directly broadcastable with it in general; insert a trailing unit axis if per-pixel broadcasting is intended.",
+    "sources": [
+      {
+        "title": "NumPy · Broadcasting",
+        "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+      },
+      {
+        "title": "NumPy · Data types",
+        "url": "https://numpy.org/doc/stable/user/basics.types.html"
+      }
+    ]
   },
   {
     "id": 58,
@@ -567,7 +1176,22 @@
     "question": "Write a robust NumPy Dice function for two binary masks.",
     "answer": "Validate equal shapes and binary semantics; cast to bool. Compute inter=np.count_nonzero(a & b), denom=np.count_nonzero(a)+np.count_nonzero(b). Return 2.0*inter/denom if denom else 1.0 only if the protocol defines both-empty as perfect; otherwise flag undefined. Test empty, identical, disjoint, mismatch and single-voxel cases.",
     "probe": "What policy would you choose for empty ground-truth foreground?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A=[1,1,0,0], B=[1,0,1,0] share one positive out of four total positives, so Dice=0.5. Add shape mismatch, nonbinary values and both-empty cases to the tests.",
+    "sources": [
+      {
+        "title": "NumPy · Broadcasting",
+        "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+      },
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "scikit-image · Image metrics API",
+        "url": "https://scikit-image.org/docs/stable/api/skimage.metrics"
+      }
+    ]
   },
   {
     "id": 59,
@@ -576,7 +1200,14 @@
     "question": "How do Python threading, multiprocessing and async differ?",
     "answer": "In conventional CPython builds the GIL limits parallel execution of Python bytecode; I/O and many native kernels can release it. Threads share memory; processes provide isolation/CPU parallelism but incur IPC and copies; async cooperatively schedules I/O, not CPU-bound work by itself. Benchmark the actual runtime and native thread pools; don't assume speedup.",
     "probe": "Which would you use for frame acquisition plus CPU-heavy processing?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Use asyncio for waiting on multiple sockets, threads for blocking camera I/O with appropriate synchronization, and separate processes for CPU-heavy pure-Python tasks when IPC overhead is acceptable. Measure the specific interpreter build and workload.",
+    "sources": [
+      {
+        "title": "Python library · Concurrent execution",
+        "url": "https://docs.python.org/3/library/concurrency.html"
+      }
+    ]
   },
   {
     "id": 60,
@@ -585,7 +1216,18 @@
     "question": "How would you structure a Python prototype for production migration?",
     "answer": "Separate pure functions from I/O, use typed config and explicit interfaces, deterministic inputs/outputs, structured exceptions and logs. Add unit tests and golden replay fixtures; pin dependencies and version model artifacts. Profile first, then migrate hotspots or deployment-specific modules to C++/native libraries with parity tests and documented ownership.",
     "probe": "Connect this to your MATLAB-to-integrated-device or PSI OCT pipeline experience.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Separate segment(image, config) from reading DICOM and writing display results. Unit test synthetic arrays; record golden output; migrate just the computational hotspot behind the same typed interface.",
+    "sources": [
+      {
+        "title": "pytest · Getting started and unit tests",
+        "url": "https://docs.pytest.org/en/stable/getting-started.html"
+      },
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      }
+    ]
   },
   {
     "id": 61,
@@ -594,7 +1236,14 @@
     "question": "What is the difference between value, reference and pointer parameters?",
     "answer": "Passing T by value copies or moves and gives local ownership; T& aliases caller data and can mutate; const T& avoids a copy and disallows mutation through that reference. T* can be null and reseated, and pointer ownership must be explicit. Use values for small scalars, const refs/views for read-only large objects, and smart pointers for ownership.",
     "probe": "When is passing an image view by value appropriate?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "void f(int x) cannot modify the caller's integer; void f(int& x) can; void f(const Image& x) reads without copying through that reference. A pointer parameter can express optional data if null is explicitly handled.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      }
+    ]
   },
   {
     "id": 62,
@@ -603,7 +1252,18 @@
     "question": "What does Cube& Cube::operator=(const Cube& obj) mean?",
     "answer": "It declares a member copy-assignment operator: RHS is a const reference, return value is a reference to the assigned object (*this), enabling chaining a=b=c. Assignment changes an already existing object, unlike copy construction. If managing a resource, handle self-assignment and exceptions; prefer Rule of Zero using RAII members.",
     "probe": "Show the standard return *this; explain why returning by reference matters.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Cube a,b,c; a=b=c; invokes b.operator=(c) first, then a.operator=(b). Returning *this as Cube& enables this chain; Cube d=b initializes a new object using construction instead.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "cppreference · Rule of three, five and zero",
+        "url": "https://en.cppreference.com/cpp/language/rule_of_three"
+      }
+    ]
   },
   {
     "id": 63,
@@ -612,7 +1272,18 @@
     "question": "Explain stack, heap, object lifetime and dangling pointers.",
     "answer": "Automatic local objects typically occupy stack storage and die at scope exit; dynamic objects live until their owning resource releases them (not necessarily literally a heap). A dangling pointer/reference refers to an object whose lifetime ended. Avoid returning references to local variables, use RAII and explicit ownership, and test with sanitizers.",
     "probe": "Explain why an image view may dangle after its buffer is recycled.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "int* bad(){ int x=7; return &x; } returns a pointer to an expired local object. Returning int by value avoids that lifetime bug.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "Clang · AddressSanitizer",
+        "url": "https://clang.llvm.org/docs/AddressSanitizer.html"
+      }
+    ]
   },
   {
     "id": 64,
@@ -621,7 +1292,14 @@
     "question": "Explain the Rule of Three, Five and Zero.",
     "answer": "If a class manually owns resources and needs a destructor, it often also needs copy constructor and copy assignment (Three). C++11 adds move constructor and move assignment (Five). Prefer Rule of Zero by storing resource-managing members (vector, unique_ptr, file wrapper), so default special members express correct ownership.",
     "probe": "What special members are generated if you declare a destructor? Discuss move suppression.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A class with std::vector<float> pixels needs no custom destructor or copy/move operations for ordinary value semantics. Copying duplicates the vector contents; moving transfers its resources as allowed by its allocator.",
+    "sources": [
+      {
+        "title": "cppreference · Rule of three, five and zero",
+        "url": "https://en.cppreference.com/cpp/language/rule_of_three"
+      }
+    ]
   },
   {
     "id": 65,
@@ -630,7 +1308,18 @@
     "question": "What is RAII?",
     "answer": "Resource Acquisition Is Initialization ties resource lifetime to object lifetime. Constructors establish valid ownership and destructors release resources even during exception unwinding. std::unique_ptr, std::vector and std::lock_guard are standard examples. Avoid throwing from destructors; use scoped wrappers for camera handles, locks and GPU buffers.",
     "probe": "How would you wrap a device SDK handle with a custom deleter?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "std::lock_guard<std::mutex> guard(m); acquires the mutex and unlocks when the scope ends, including after an exception. It does not make the protected code itself atomic with respect to unrelated locks.",
+    "sources": [
+      {
+        "title": "cppreference · RAII",
+        "url": "https://en.cppreference.com/cpp/language/raii"
+      },
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      }
+    ]
   },
   {
     "id": 66,
@@ -639,7 +1328,22 @@
     "question": "Compare unique_ptr, shared_ptr and weak_ptr.",
     "answer": "unique_ptr owns exclusively and is movable; shared_ptr uses a control block/reference count for shared lifetime, with atomic bookkeeping but not automatic thread safety of the object. weak_ptr observes without extending lifetime and can lock to shared_ptr if still alive. Avoid ownership cycles and unnecessary shared ownership in latency-sensitive code.",
     "probe": "When does a weak_ptr break a cyclic graph?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Use unique_ptr<Frame> for one owner, shared_ptr<const Frame> for shared immutable storage, and weak_ptr when an observer should not extend storage lifetime. Check weak_ptr.lock() before accessing the object.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "cppreference · RAII",
+        "url": "https://en.cppreference.com/cpp/language/raii"
+      },
+      {
+        "title": "cppreference · Weak pointers and shared ownership",
+        "url": "https://www.cppreference.com/cpp/memory/weak_ptr"
+      }
+    ]
   },
   {
     "id": 67,
@@ -648,7 +1352,18 @@
     "question": "What are move semantics and std::move?",
     "answer": "A move constructor/assignment can transfer resources from an rvalue; std::move is a cast to rvalue reference, not itself a transfer. Moved-from standard objects remain valid but generally unspecified unless documented. Mark moves noexcept when valid to support container optimizations; don't move from const expecting ordinary transfer.",
     "probe": "Why is moving a std::vector often cheaper than copying it?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "std::vector<int> a{1,2}; auto b=std::move(a); allows b to acquire a's resources. a remains valid but its state is unspecified; do not rely on it being empty without a documented guarantee.",
+    "sources": [
+      {
+        "title": "cppreference · Rule of three, five and zero",
+        "url": "https://en.cppreference.com/cpp/language/rule_of_three"
+      },
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      }
+    ]
   },
   {
     "id": 68,
@@ -657,7 +1372,14 @@
     "question": "What is const correctness and how is it used?",
     "answer": "const communicates non-modification through an access path. A const member function cannot normally modify non-mutable data; const T* means pointer-to-const T, whereas T* const is a const pointer to mutable T. Use const in read-only APIs; it does not guarantee global immutability or thread safety if aliases exist.",
     "probe": "How would you expose a read-only image buffer?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "int size() const allows size() on a const object. const Frame& prevents modifying a Frame through that reference, but does not stop another owner from mutating it; concurrent sharing needs more guarantees.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      }
+    ]
   },
   {
     "id": 69,
@@ -666,7 +1388,18 @@
     "question": "Explain virtual functions, abstract classes and virtual destructors.",
     "answer": "Virtual dispatch selects an override based on dynamic type through a pointer/reference; abstract classes have at least one pure virtual function. A polymorphic base intended for deletion through base pointer needs a virtual destructor (or prevent such deletion). Use override to catch signature mistakes and keep interfaces focused; avoid slicing by value.",
     "probe": "Design an abstract IFrameSource for replay versus live capture.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "struct Segmenter { virtual ~Segmenter()=default; virtual void run()=0; }; a derived segmenter can override run(), and deleting through a Segmenter pointer invokes the derived destructor.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "cppreference · Rule of three, five and zero",
+        "url": "https://en.cppreference.com/cpp/language/rule_of_three"
+      }
+    ]
   },
   {
     "id": 70,
@@ -675,7 +1408,18 @@
     "question": "What is undefined behavior, and how can you detect it?",
     "answer": "C++ undefined behavior offers no required language semantics; examples include out-of-bounds access, use-after-free, signed overflow and data races. Compiler optimizations can make symptoms surprising. Use bounds/ownership-aware APIs, warnings, ASan/UBSan and TSan in appropriate test builds plus static analysis and code review.",
     "probe": "Why can code that works in debug fail under optimization?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Reading a[3] from a vector of size 3 is out of bounds. It might appear to work in a debug run but has undefined behavior with operator[]. Test a checked access path and use sanitizers to find bugs.",
+    "sources": [
+      {
+        "title": "Clang · AddressSanitizer",
+        "url": "https://clang.llvm.org/docs/AddressSanitizer.html"
+      },
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      }
+    ]
   },
   {
     "id": 71,
@@ -684,7 +1428,18 @@
     "question": "Compare std::vector, std::array, std::deque and std::list.",
     "answer": "vector is contiguous with amortized O(1) append and O(1) indexing; growth may invalidate pointers/iterators. array has compile-time size and contiguous storage. deque supports efficient end insertions and indexing but isn't contiguous; list provides node-based insertion with iterator access but poor locality. Prefer vector/array for image buffers and fixed-size hot paths where appropriate.",
     "probe": "Why is linked-list iteration often slow despite O(n) complexity?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "For N fixed camera channels choose std::array<Channel,N>; for variable contiguous pixels use vector; for both-end insertion deque; list only if its node-based tradeoffs actually help. Benchmark locality and allocation, not just asymptotic complexity.",
+    "sources": [
+      {
+        "title": "cppreference · Containers library",
+        "url": "https://en.cppreference.com/cpp/container"
+      },
+      {
+        "title": "cppreference · std::vector and iterator invalidation",
+        "url": "https://en.cppreference.com/cpp/container/vector"
+      }
+    ]
   },
   {
     "id": 72,
@@ -693,7 +1448,14 @@
     "question": "How do unordered_map and map differ?",
     "answer": "unordered_map is hash-based with expected average O(1) lookup, worst-case O(n); rehash can invalidate iterators and affect timing. map is ordered, usually tree-based, with O(log n) lookup/insertion. Neither implies hard real-time guarantees. For deterministic bounded-time indexing, consider fixed-size arrays or preallocated structures.",
     "probe": "What happens if you use operator[] for a missing key?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "If keys 3,1,2 are inserted, std::map iterates 1,2,3 by its comparator. unordered_map offers average constant lookup without sorted order; worst-case lookup can be linear.",
+    "sources": [
+      {
+        "title": "cppreference · Containers library",
+        "url": "https://en.cppreference.com/cpp/container"
+      }
+    ]
   },
   {
     "id": 73,
@@ -702,7 +1464,18 @@
     "question": "How would you implement a safe ring buffer for a frame stream?",
     "answer": "Preallocate N slots and track read/write indices plus occupancy or a defined sentinel slot. Make overflow policy explicit: reject, drop oldest/newest when safe, or signal controlled degradation. For single-producer/single-consumer use a proven acquire/release design or a bounded mutex queue; prevent overwrite while a consumer owns a frame. Test wraparound, full/empty, shutdown and concurrent access.",
     "probe": "Why is a plain shared index insufficient between threads?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A capacity-3 buffer receives frame IDs 10,11,12,13 before any consumption. The contract must specify whether 13 is rejected, 10 overwritten, or producer blocks. Test wraparound and simultaneous producer/consumer use.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "cppreference · condition_variable::wait",
+        "url": "https://en.cppreference.com/cpp/thread/condition_variable/wait"
+      }
+    ]
   },
   {
     "id": 74,
@@ -711,7 +1484,14 @@
     "question": "How would you implement a sliding-window maximum in O(n)?",
     "answer": "Maintain a deque of indices whose values decrease from front to back. Remove expired front indices (i−k), pop smaller/equal values from back, then append i; once i≥k−1 the front is the maximum. Each index enters and leaves at most once: O(n) time and O(k) memory. Validate k>0 and k≤n.",
     "probe": "Trace [3,1,5,2,4] with k=3: maxima 5,5,5.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "For stream [2,1,4,3,5] and window size 3, maxima are [4,4,5]. A deque retains candidate indices in decreasing value order, dropping expired indices from the front.",
+    "sources": [
+      {
+        "title": "cppreference · Containers library",
+        "url": "https://en.cppreference.com/cpp/container"
+      }
+    ]
   },
   {
     "id": 75,
@@ -720,7 +1500,14 @@
     "question": "How would you find connected components in a binary image?",
     "answer": "Scan pixels; when an unlabeled foreground pixel is found, run BFS/DFS (or a two-pass union-find) labeling neighbors with chosen 4/8 connectivity, or 6/18/26 in 3D. Time O(N) for bounded-degree traversal; memory O(N) worst case. Check bounds, seed handling, anisotropy, label overflow and component statistics.",
     "probe": "Why may 26-connectivity falsely bridge diagonal vascular voxels?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "In a 2×2 binary image with foreground only on the diagonal, 4-connectivity finds two components and 8-connectivity finds one. Select connectivity deliberately for thin structures.",
+    "sources": [
+      {
+        "title": "scikit-image · Image segmentation tutorial",
+        "url": "https://scikit-image.org/docs/stable/user_guide/tutorial_segmentation.html"
+      }
+    ]
   },
   {
     "id": 76,
@@ -729,7 +1516,14 @@
     "question": "How do you binary-search a sorted array safely?",
     "answer": "Maintain a half-open interval [lo,hi); mid=lo+(hi−lo)/2 prevents overflow under valid bounds. If a[mid]<target set lo=mid+1 else hi=mid; at end validate lo<n and equality for exact match, or use std::lower_bound. O(log n). Test empty arrays, duplicates and missing values.",
     "probe": "How would you find the first frame timestamp at or after a request?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "For [1,3,3,7], lower_bound(3) returns index 1; lower_bound(4) returns index 3, not an exact match. Empty input returns end. Avoid indexing end dereference.",
+    "sources": [
+      {
+        "title": "cppreference · std::lower_bound",
+        "url": "https://en.cppreference.com/cpp/algorithm/lower_bound"
+      }
+    ]
   },
   {
     "id": 77,
@@ -738,7 +1532,18 @@
     "question": "How should C++ exceptions and error codes be used in a medical perception module?",
     "answer": "Use RAII and a documented error policy; exceptions may be suitable outside time-critical paths but do not leak across incompatible ABI boundaries or destructors. A bounded real-time path may use explicit status/result types and preallocated recovery. Separate expected degraded observations from programming faults; log actionable context and test failure transitions.",
     "probe": "What error state should represent a valid image with no visible wire?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A missing calibration is an expected invalid-input status; an allocation failure during startup may be an exception handled at a supervisor boundary. Document both paths and test what the consumer sees.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "cppreference · RAII",
+        "url": "https://en.cppreference.com/cpp/language/raii"
+      }
+    ]
   },
   {
     "id": 78,
@@ -747,7 +1552,18 @@
     "question": "How do you design a module interface with dependency inversion?",
     "answer": "Define a narrow contract for frame source, calibration provider, algorithm and sink, including ownership, units, timing and status. Inject implementations so algorithms can run with live sources, replay or test doubles. Prefer composition and stable data types over a deep hierarchy; keep hardware specifics behind adapters.",
     "probe": "Version a new calibration field without silently breaking a consumer.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Define an IFrameSource interface and inject either LiveCameraSource or ReplaySource into the same algorithm module. The same segmentation contract can then be exercised in CI without the physical camera.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "pytest · Getting started and unit tests",
+        "url": "https://docs.pytest.org/en/stable/getting-started.html"
+      }
+    ]
   },
   {
     "id": 79,
@@ -756,7 +1572,22 @@
     "question": "How do cv::Mat and NumPy arrays interact safely across Python/C++?",
     "answer": "cv::Mat commonly shares ref-counted data on copy; clone makes a deep copy. NumPy buffers may be strided or non-contiguous, and Python/C++ lifetimes differ. Bind with pybind11 or a carefully defined C interface; validate dtype, shape, pitch, alignment and keep owner alive. Release the GIL only around appropriate native work that does not touch Python objects.",
     "probe": "Test non-contiguous crops and producer buffer reuse.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "If a NumPy ROI starts at column 5 of a 640-column image, its row stride may still reflect 640 columns even if ROI width is 100. Passing it as tightly packed gives incorrect reads; pass the pitch or copy into contiguous storage and manage lifetime.",
+    "sources": [
+      {
+        "title": "OpenCV · cv::Mat buffer and copy semantics",
+        "url": "https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html"
+      },
+      {
+        "title": "NumPy · Copies and views",
+        "url": "https://numpy.org/doc/stable/user/basics.copies.html"
+      },
+      {
+        "title": "pybind11 · NumPy buffer interface",
+        "url": "https://pybind11.readthedocs.io/en/stable/advanced/pycpp/numpy.html"
+      }
+    ]
   },
   {
     "id": 80,
@@ -765,7 +1596,18 @@
     "question": "How would you review a C++ segmentation function for production?",
     "answer": "Check input validation, units, ownership, constness, exception/status contract and bounded allocation. Confirm algorithm correctness and border handling, integer overflow and deterministic behavior; profile CPU/cache/memory and use warnings/sanitizers. Require focused unit tests, replay parity, documented acceptance criteria and clear traceability to requirements.",
     "probe": "Describe a safe review of your former OCT segmentation pipeline without disclosing proprietary code.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Review a function that accepts a raw pointer and width×height without overflow checks. Add size/stride validation, handle empty inputs, define output ownership, and test a known 2×2 mask plus an invalid dimension.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "Clang · AddressSanitizer",
+        "url": "https://clang.llvm.org/docs/AddressSanitizer.html"
+      }
+    ]
   },
   {
     "id": 81,
@@ -774,7 +1616,18 @@
     "question": "What is the difference between hard, firm and soft real-time?",
     "answer": "Hard real-time requires deadlines always be met under defined conditions; missing one can constitute system failure. Firm results have no value after deadline; occasional misses may be tolerated within specification. Soft real-time degrades usefulness with lateness. Classify each subsystem via requirements and hazards; a high average frame rate is not a timing guarantee.",
     "probe": "Which parts of perception and UI might have different deadline contracts?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A hypothetical visualization update 5 ms late may merely reduce smoothness (soft); a result discarded after an age limit is firm; a hard deadline must be satisfied under stated operating assumptions. Classification follows risk analysis, not language choice.",
+    "sources": [
+      {
+        "title": "Linux kernel · PREEMPT_RT theory and priority inheritance",
+        "url": "https://cdn.kernel.org/doc/html/latest/core-api/real-time/theory.html"
+      },
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      }
+    ]
   },
   {
     "id": 82,
@@ -783,7 +1636,18 @@
     "question": "What are latency, throughput, jitter and estimate age?",
     "answer": "Latency is time from a specified input to output; throughput is completed items per unit time; jitter is timing variation; estimate age is current/use time minus observation acquisition time. A high-throughput queued pipeline can publish old frames. Use stage timestamps, monotonic timing and synchronized acquisition clocks; report P50/P95/P99, maxima and deadline misses.",
     "probe": "At 30 FPS, nominal frame interval is about 33.3 ms.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "If frame acquired at 0 ms completes at 50 ms and is consumed at 70 ms, processing end-to-end latency to completion is 50 ms while age at use is 70 ms. A high FPS rate does not bound either.",
+    "sources": [
+      {
+        "title": "Linux kernel · PREEMPT_RT theory and priority inheritance",
+        "url": "https://cdn.kernel.org/doc/html/latest/core-api/real-time/theory.html"
+      },
+      {
+        "title": "PyTorch · Profiler tutorial",
+        "url": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html"
+      }
+    ]
   },
   {
     "id": 83,
@@ -792,7 +1656,18 @@
     "question": "How would you design a real-time segmentation pipeline at 30 FPS?",
     "answer": "Define an end-to-end age/deadline and per-stage budget; use acquisition, preprocessing, inference and output stages with bounded queues, preallocated buffers, explicit ownership and measured synchronization. If an algorithm is slower than arrival rate, benchmark optimization or an explicitly allowed drop/degrade policy; don't allow backlog to grow. Verify target hardware under sustained and fault loads.",
     "probe": "Draw pipeline stages and explain where you would measure timing.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "At 30 FPS arrivals are spaced 33.3 ms apart. If serial preprocessing=4 ms, inference=20 ms and output=5 ms, nominal compute is 29 ms per frame; queueing, transfers and tail latency still require measurement.",
+    "sources": [
+      {
+        "title": "Linux kernel · PREEMPT_RT theory and priority inheritance",
+        "url": "https://cdn.kernel.org/doc/html/latest/core-api/real-time/theory.html"
+      },
+      {
+        "title": "PyTorch · CUDA semantics and asynchronous timing",
+        "url": "https://docs.pytorch.org/docs/stable/notes/cuda"
+      }
+    ]
   },
   {
     "id": 84,
@@ -801,7 +1676,18 @@
     "question": "How would you reduce copies between camera, CPU, GPU and display?",
     "answer": "Trace ownership and memory transfers; reuse pools of buffers, avoid unconditional format changes, and use pinned host memory or supported zero-copy mechanisms when beneficial. Overlap asynchronous transfers/compute only with events and correct buffer lifetime; account for alignment, device synchronization and contention. Measure end-to-end latency and memory, not only kernel time.",
     "probe": "Why can a zero-copy path be slower in some access patterns?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A 1920×1080 RGB uint8 frame is about 6.22 MB; at 30 FPS one extra full copy transfers about 187 MB/s of payload. Avoid it only if ownership and synchronization remain correct.",
+    "sources": [
+      {
+        "title": "PyTorch · CUDA semantics and asynchronous timing",
+        "url": "https://docs.pytorch.org/docs/stable/notes/cuda"
+      },
+      {
+        "title": "OpenCV · cv::Mat buffer and copy semantics",
+        "url": "https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html"
+      }
+    ]
   },
   {
     "id": 85,
@@ -810,7 +1696,18 @@
     "question": "What are a race condition, deadlock and priority inversion?",
     "answer": "A data race involves conflicting unsynchronized accesses with at least one write and is UB in C++; broader races are timing-dependent logic bugs. Deadlock is circular wait or equivalent permanent blocking; enforce lock order and avoid nested waits. Priority inversion occurs when a low-priority holder blocks high-priority work; use suitable priority inheritance/design and bound critical sections.",
     "probe": "Explain why adding more locks may make deadlines worse.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Thread A holds lock X and waits for Y; B holds Y and waits for X. In priority inversion a high-priority thread waits for a low-priority holder while medium-priority work delays the holder. These are different failure modes.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "Linux kernel · PREEMPT_RT theory and priority inheritance",
+        "url": "https://cdn.kernel.org/doc/html/latest/core-api/real-time/theory.html"
+      }
+    ]
   },
   {
     "id": 86,
@@ -819,7 +1716,18 @@
     "question": "Compare mutexes, condition variables and atomics.",
     "answer": "A mutex protects invariants across shared state; a condition variable sleeps until a predicate is true (wait in a predicate loop to handle spurious wakeups). Atomics provide atomic operations and defined memory ordering; multi-field invariants still need coordination. Prefer proven abstractions, measure contention and validate memory lifetimes.",
     "probe": "What do acquire/release operations on a published index ensure?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Use a mutex for updating a queue and its associated metadata, condition_variable for waiting until nonempty or closed, and an atomic counter for independent drop statistics. Atomics alone do not protect a multi-field invariant.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "cppreference · condition_variable::wait",
+        "url": "https://en.cppreference.com/cpp/thread/condition_variable/wait"
+      }
+    ]
   },
   {
     "id": 87,
@@ -828,7 +1736,18 @@
     "question": "What are deterministic memory allocation strategies for real-time C++?",
     "answer": "Preallocate at initialization; reserve vector capacity, use fixed-size buffers/pools and reuse scratch storage. Avoid unbounded allocation, deallocation, page faults and resource loading inside the deadline path where required. Measure worst-case allocations and monitor capacity exhaustion; define bounded recovery. An allocator alone does not guarantee deadline compliance.",
     "probe": "How would you prove an inference loop does not allocate on each frame?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Instead of allocating a vector for each 512×512 frame, allocate a fixed buffer pool at initialization and recycle only after all consumers release it. Define a bounded failure status when all buffers are busy.",
+    "sources": [
+      {
+        "title": "cppreference · std::vector and iterator invalidation",
+        "url": "https://en.cppreference.com/cpp/container/vector"
+      },
+      {
+        "title": "Linux kernel · PREEMPT_RT theory and priority inheritance",
+        "url": "https://cdn.kernel.org/doc/html/latest/core-api/real-time/theory.html"
+      }
+    ]
   },
   {
     "id": 88,
@@ -837,7 +1756,18 @@
     "question": "How would you profile a slow image-processing application?",
     "answer": "Establish reproducible target data and hardware; instrument acquisition, queue, CPU, GPU and output times. Use CPU profilers (e.g. perf), GPU events/profilers and memory tools to locate hotspots; asynchronous kernels need proper synchronization for timing. Compare baseline, targeted improvement and tail latency; verify accuracy and resource regression.",
     "probe": "When is vectorizing or parallelizing a CPU kernel not worthwhile?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A stage trace shows 3 ms preprocessing, 8 ms GPU execution and 35 ms queued before display. Optimizing GPU compute alone may do little for overall age; inspect queue policy and synchronization.",
+    "sources": [
+      {
+        "title": "PyTorch · Profiler tutorial",
+        "url": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html"
+      },
+      {
+        "title": "PyTorch · CUDA semantics and asynchronous timing",
+        "url": "https://docs.pytorch.org/docs/stable/notes/cuda"
+      }
+    ]
   },
   {
     "id": 89,
@@ -846,7 +1776,18 @@
     "question": "How do you handle frame loss, backpressure and out-of-order events?",
     "answer": "Use sequence numbers, timestamps and bounded queues; detect drops and reorder only within known latency bounds. Choose a policy per consumer: a display may use latest frames while safety-relevant processing needs explicit invalidation or controlled handling. Increase uncertainty on loss, reject stale output, and test recovery after replayed missing frames.",
     "probe": "What if the consumer is slower than the camera for 20 seconds?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "If sequence IDs arrive 100,102,101, detect the missing 101 at arrival of 102 and handle late 101 according to an explicit bounded reorder policy. Never give the late data a fresh acquisition timestamp.",
+    "sources": [
+      {
+        "title": "Python library · Synchronized queues",
+        "url": "https://docs.python.org/3/library/queue.html"
+      },
+      {
+        "title": "Linux kernel · PREEMPT_RT theory and priority inheritance",
+        "url": "https://cdn.kernel.org/doc/html/latest/core-api/real-time/theory.html"
+      }
+    ]
   },
   {
     "id": 90,
@@ -855,7 +1796,14 @@
     "question": "What factors prevent Linux edge software from being hard real-time?",
     "answer": "Scheduling, IRQs, page faults, dynamic allocation, driver/GPU behavior, thermal throttling and shared resources can introduce unbounded or poorly characterized delays. RT configuration, priorities, affinity, locked memory and isolation may help but require target-specific verification and analysis. Separate hard-deadline control from best-effort perception when appropriate; define fail-safe interfaces.",
     "probe": "How would you test scheduling and thermal/CPU contention on actual hardware?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A periodic job runs every 10 ms in a test but experiences a 40 ms delay on page fault or driver activity under stress. PREEMPT_RT can reduce certain scheduling delays, not prove the entire system meets deadlines.",
+    "sources": [
+      {
+        "title": "Linux kernel · PREEMPT_RT theory and priority inheritance",
+        "url": "https://cdn.kernel.org/doc/html/latest/core-api/real-time/theory.html"
+      }
+    ]
   },
   {
     "id": 91,
@@ -864,7 +1812,18 @@
     "question": "How would you translate a clinical need into a verifiable software requirement?",
     "answer": "Ask what decision the user/system needs, under which operating conditions, and acceptable failure behavior. Specify measurable output, units, environment, timing, thresholds and acceptance method; allocate to subsystems and trace need → risk/control → requirement → test/result. Illustrative threshold numbers are placeholders until clinically and technically justified.",
     "probe": "Example: define maximum permitted estimate age and what happens after it expires.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Illustrative requirement: under a defined replay workload the module publishes an invalid status when frame age exceeds a specified limit. State timestamp origin, workload and exact acceptance method; choose real thresholds through risk analysis.",
+    "sources": [
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      },
+      {
+        "title": "FDA · General principles of software validation",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/general-principles-software-validation"
+      }
+    ]
   },
   {
     "id": 92,
@@ -873,7 +1832,18 @@
     "question": "What does the V-model mean for medical-device software development?",
     "answer": "System/user needs and architecture decompose into software requirements and detailed design; implementation is paired with unit, integration and system verification, with validation against intended use. Maintain traceability, configuration and risk controls; iterative development can coexist with documented baselines and reviews. IEC 62304 concerns lifecycle processes, not a blanket guarantee of device safety.",
     "probe": "Use a specific example from Canon or Nova where a requirement led to a test.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Trace a requirement for rejecting stale frames to detailed timestamp logic, unit tests around the boundary and a system replay with intentionally delayed input. Validation separately asks whether the overall status behavior supports the intended workflow.",
+    "sources": [
+      {
+        "title": "FDA · General principles of software validation",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/general-principles-software-validation"
+      },
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      }
+    ]
   },
   {
     "id": 93,
@@ -882,7 +1852,18 @@
     "question": "How do verification and validation differ?",
     "answer": "Verification asks whether outputs meet specified inputs/requirements, e.g. measured frame-age limits in a specified environment. Validation asks whether the finished system meets intended use/user needs in representative conditions. Both require defined methods, acceptance and objective evidence; unit tests alone cannot validate clinical workflow.",
     "probe": "Explain a phantom test versus intended-user workflow evaluation.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Verification: inject a 101 ms old frame against a hypothetical 100 ms maximum-age requirement and confirm rejection. Validation: evaluate whether representative users can understand and respond to stale-overlay indications in intended use.",
+    "sources": [
+      {
+        "title": "FDA · General principles of software validation",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/general-principles-software-validation"
+      },
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      }
+    ]
   },
   {
     "id": 94,
@@ -891,7 +1872,18 @@
     "question": "What unit, integration, and system tests would you write for a perception module?",
     "answer": "Unit: transform composition, mask metrics, corner cases and status transitions. Integration: camera/metadata, model runtime parity, queue behavior and versioned messages to controller. System: synchronized replay, phantoms, timing under load, faults and controlled transition/recovery, with independent reference. Map each to requirements and preserve reproducible artifacts.",
     "probe": "How would you add a golden replay regression test for a wrong branch?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Unit test a known transform and empty mask. Integration test version mismatch between inference and display. System-test a replay with a simulated lost camera connection and check the specified recovery state.",
+    "sources": [
+      {
+        "title": "pytest · Getting started and unit tests",
+        "url": "https://docs.pytest.org/en/stable/getting-started.html"
+      },
+      {
+        "title": "CMake · Testing and CTest tutorial",
+        "url": "https://cmake.org/cmake/help/latest/guide/tutorial/Testing%20and%20CTest.html"
+      }
+    ]
   },
   {
     "id": 95,
@@ -900,7 +1892,22 @@
     "question": "How would you design CI/CD for a regulated C++/Python system?",
     "answer": "Pin dependencies/toolchain and build reproducibly on controlled runners; run formatting/static checks, unit/integration tests, sanitizer builds, numerical parity and selected hardware/replay tests. Produce signed/versioned artifacts, SBOM where applicable, test logs and change traceability. Use reviewed release gates and rollback/change assessment; CI passing is not authorization for clinical release.",
     "probe": "Which tests require target edge hardware instead of ordinary CI runners?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A proposed model change triggers unit and replay tests, numerical comparisons and a controlled hardware benchmark before review. Keep hashes, test results, requirements links and release approval associated with the artifact.",
+    "sources": [
+      {
+        "title": "CMake · Testing and CTest tutorial",
+        "url": "https://cmake.org/cmake/help/latest/guide/tutorial/Testing%20and%20CTest.html"
+      },
+      {
+        "title": "Clang · AddressSanitizer",
+        "url": "https://clang.llvm.org/docs/AddressSanitizer.html"
+      },
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      }
+    ]
   },
   {
     "id": 96,
@@ -909,7 +1916,22 @@
     "question": "How would you manage dataset and model versions in production?",
     "answer": "Track de-identified or properly governed datasets, immutable IDs/checksums, acquisition metadata, annotation protocol, train/val/test split, code/config/seeds/runtime versions and model hash. Restrict access, encrypt and audit according to requirements; prevent patient data leakage into logs. Store validated artifacts with reproducible preprocessing and release approval.",
     "probe": "How would you reproduce a performance regression six months later?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A deployment manifest records model hash M, preprocessing config P, training dataset version D and runtime version R. Replaying a field case requires the compatible versions, not just the latest checkpoint.",
+    "sources": [
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      },
+      {
+        "title": "scikit-learn · Common pitfalls and data leakage",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+      },
+      {
+        "title": "NIST · AI Risk Management Framework",
+        "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+      }
+    ]
   },
   {
     "id": 97,
@@ -918,7 +1940,22 @@
     "question": "A perception estimate is wrong but marked confident. How would you contain and investigate it?",
     "answer": "First apply the verified safety transition and preserve logs/replay without compromising privacy. Identify input/metadata, transform, version, uncertainty and decision path; reproduce fault and stratify affected cases. Assess hazard impact with systems/clinical teams, correct the cause, update requirements and tests, verify change and controlled release. Do not rely solely on threshold tuning.",
     "probe": "Connect this to your Nova field issue root-cause work.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A frame is labeled confident despite incorrect localization after a calibration update. Preserve the exact versioned record, investigate mismatch, reproduce in replay and check the fault response; avoid simply raising the confidence threshold without evidence.",
+    "sources": [
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      },
+      {
+        "title": "FDA · General principles of software validation",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/general-principles-software-validation"
+      },
+      {
+        "title": "NIST · AI Risk Management Framework",
+        "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+      }
+    ]
   },
   {
     "id": 98,
@@ -927,7 +1964,18 @@
     "question": "How would you architect migration from research prototype to product without a big-bang rewrite?",
     "answer": "Define stable typed interfaces with frame/time/status, separate acquisition, geometry, model inference, fusion and publishing, and inject replay sources. Use reference outputs and contract tests; replace subsystems incrementally, compare numerical and timing parity, and reduce technical debt through measured gates. Track interfaces, risks and deployment compatibility across versions.",
     "probe": "Describe what belongs in Python and what might move into C++.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Keep a Python reference segmentation function and gradually replace preprocessing with C++ while replaying a golden dataset. Once parity is acceptable and measured, migrate the next stage instead of rewriting everything simultaneously.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "pytest · Getting started and unit tests",
+        "url": "https://docs.pytest.org/en/stable/getting-started.html"
+      }
+    ]
   },
   {
     "id": 99,
@@ -936,7 +1984,18 @@
     "question": "What design principles make a perception service reliable?",
     "answer": "Use explicit state machines, bounded resources, watchdog/health monitoring, input and output validation, deterministic initialization/shutdown and minimal coupling. Publish stale/invalid health explicitly, support specified graceful degradation, and avoid hidden global state. Test recovery/fault paths and define ownership of decisions and error budgets with downstream controls; never assume perception alone guarantees safety.",
     "probe": "How would you ensure a stale valid-looking message isn't reused after restart?",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "Define states STARTING, VALID, DEGRADED, INVALID and STOPPED; inject missing frames and version mismatch to verify transitions and stale-output behavior. Avoid using an old value as valid during recovery.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      }
+    ]
   },
   {
     "id": 100,
@@ -945,7 +2004,18 @@
     "question": "How would you lead the first 90 days as Principal Perception Software Engineer?",
     "answer": "First map current streams, requirements, architecture, ownership and failure modes; establish synchronized replay, metrics and timing baseline. Next tackle one high-impact reproducible failure with a measured improvement and clear tradeoffs. Then propose validated interfaces, traceable tests, release/version plan and roadmap with systems, controls and clinical stakeholders. Be clear about assumptions and existing design constraints.",
     "probe": "Use your PSI (hands-on), Canon (robotic integration), SpectraWAVE (registration), and Nova (lifecycle) stories with actual verified metrics.",
-    "area": "Software engineering"
+    "area": "Software engineering",
+    "example": "A hypothetical first improvement: build repeatable replay telemetry, identify a reproducible bottleneck, propose a targeted fix, and show measured before/after tail latency and error distributions with reviewable tests.",
+    "sources": [
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      },
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      }
+    ]
   },
   {
     "id": 101,
@@ -957,7 +2027,14 @@
     "code": "def add_frame(frame, history=[]):\n    history.append(frame)\n    return history\n\na = add_frame(\"frame 1\")\nb = add_frame(\"frame 2\")",
     "answer": "The list default is created once, when the function is defined. Both calls mutate the same object, so a and b reference a history containing both frames. Create a new list when the caller does not supply one; shared history should be explicit.",
     "correctedCode": "def add_frame(frame, history=None):\n    if history is None:\n        history = []\n    history.append(frame)\n    return history\n\na = add_frame(\"frame 1\")\nb = add_frame(\"frame 2\")\nassert a == [\"frame 1\"]\nassert b == [\"frame 2\"]",
-    "probe": "What if the caller deliberately supplies a list? How would you test ownership and mutation?"
+    "probe": "What if the caller deliberately supplies a list? How would you test ownership and mutation?",
+    "example": "Regression test: call the corrected function twice without a history; each returned history should contain only its own frame, and the objects should be distinct.",
+    "sources": [
+      {
+        "title": "Python tutorial · Control flow and default arguments",
+        "url": "https://docs.python.org/3/tutorial/controlflow.html"
+      }
+    ]
   },
   {
     "id": 102,
@@ -969,7 +2046,14 @@
     "code": "import numpy as np\n\nimage = np.arange(16).reshape(4, 4)\nroi = image[1:3, 1:3]\nroi[:] = 0",
     "answer": "Basic NumPy slicing typically returns a view sharing underlying data. In-place writes change the parent array. Copy explicitly if the cropped buffer must be independent. In a real-time pipeline, balance ownership against copying costs rather than copying every frame blindly.",
     "correctedCode": "import numpy as np\n\nimage = np.arange(16).reshape(4, 4)\nroi = image[1:3, 1:3].copy()\nroi[:] = 0\nassert image[1, 1] == 5",
-    "probe": "Would setting roi.flags.writeable=False guarantee that a producer cannot modify the underlying image?"
+    "probe": "Would setting roi.flags.writeable=False guarantee that a producer cannot modify the underlying image?",
+    "example": "After changing a copied 2×2 crop, assert the original array remains equal to its pre-crop snapshot. Also test a view intentionally if sharing is part of the contract.",
+    "sources": [
+      {
+        "title": "NumPy · Copies and views",
+        "url": "https://numpy.org/doc/stable/user/basics.copies.html"
+      }
+    ]
   },
   {
     "id": 103,
@@ -981,7 +2065,14 @@
     "code": "import numpy as np\n\na = np.array([10], dtype=np.uint8)\nb = np.array([20], dtype=np.uint8)\ndifference = a - b",
     "answer": "Unsigned uint8 arithmetic wraps modulo 256. Convert both operands before subtraction to a signed or floating dtype that covers the dynamic range. Casting the wrapped result afterwards is too late. The same issue arises in filtering, sums and squared differences.",
     "correctedCode": "import numpy as np\n\na = np.array([10], dtype=np.uint8)\nb = np.array([20], dtype=np.uint8)\ndifference = a.astype(np.int16) - b.astype(np.int16)\nassert difference.item() == -10",
-    "probe": "What dtype would you choose for squared differences of two uint16 images?"
+    "probe": "What dtype would you choose for squared differences of two uint16 images?",
+    "example": "Try uint8 values 10 and 20: signed subtraction should yield −10. Include 0−255=−255 to test sufficient signed range and verify conversion occurs before arithmetic.",
+    "sources": [
+      {
+        "title": "NumPy · Data types",
+        "url": "https://numpy.org/doc/stable/user/basics.types.html"
+      }
+    ]
   },
   {
     "id": 104,
@@ -993,7 +2084,22 @@
     "code": "import numpy as np\n\ndef dice(a, b):\n    return 2 * np.sum(a * b) / (np.sum(a) + np.sum(b))",
     "answer": "The code assumes identical shapes, binary 0/1 values and a nonzero denominator. Broadcasting can silently compare unrelated pixels; integer products may overflow and empty masks divide by zero. Validate the mask contract, convert to bool, count logical intersection and explicitly define the both-empty convention.",
     "correctedCode": "import numpy as np\n\ndef dice(a, b):\n    a, b = np.asarray(a), np.asarray(b)\n    if a.shape != b.shape:\n        raise ValueError(\"Mask geometry mismatch\")\n    if not (np.isin(a, [0, 1]).all()\n            and np.isin(b, [0, 1]).all()):\n        raise ValueError(\"Expected binary masks\")\n    a, b = a.astype(bool), b.astype(bool)\n    total = np.count_nonzero(a) + np.count_nonzero(b)\n    if total == 0:\n        return 1.0  # Both-empty policy for this exercise\n    return 2.0 * np.count_nonzero(a & b) / total",
-    "probe": "Why must clinical-volume validation compare physical spacing and orientation as well as shape?"
+    "probe": "Why must clinical-volume validation compare physical spacing and orientation as well as shape?",
+    "example": "Test both-empty according to policy, identical masks yielding 1, disjoint nonempty masks yielding 0, and mismatched shapes that should raise or return explicit invalid status.",
+    "sources": [
+      {
+        "title": "NumPy · Broadcasting",
+        "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+      },
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "scikit-image · Image metrics API",
+        "url": "https://scikit-image.org/docs/stable/api/skimage.metrics"
+      }
+    ]
   },
   {
     "id": 105,
@@ -1005,7 +2111,18 @@
     "code": "import numpy as np\n\ndef normalize(image):\n    return (image - image.min()) / (image.max() - image.min())",
     "answer": "Min-max normalization assumes a positive intensity range and finite input. A constant frame causes division by zero; invalid values can propagate to inference. Cast first, validate finite nonempty input and explicitly reject a flat image in this example. A product may instead produce a defined constant result plus a degraded-quality flag.",
     "correctedCode": "import numpy as np\n\ndef normalize(image):\n    x = np.asarray(image, dtype=np.float32)\n    if x.size == 0 or not np.isfinite(x).all():\n        raise ValueError(\"Invalid image\")\n    lo, hi = float(x.min()), float(x.max())\n    if hi <= lo:\n        raise ValueError(\"Flat image\")\n    return ((x.astype(np.float64) - lo) / (hi - lo)).astype(np.float32)",
-    "probe": "Should a flat image always be rejected? Discuss modality-specific requirements and tests."
+    "probe": "Should a flat image always be rejected? Discuss modality-specific requirements and tests.",
+    "example": "Test a constant image [7,7,7], an array containing NaN and a nonconstant [0,5,10]. The corrected example should reject invalid inputs and normalize the last to [0,0.5,1].",
+    "sources": [
+      {
+        "title": "NumPy · Data types",
+        "url": "https://numpy.org/doc/stable/user/basics.types.html"
+      },
+      {
+        "title": "pytest · Getting started and unit tests",
+        "url": "https://docs.pytest.org/en/stable/getting-started.html"
+      }
+    ]
   },
   {
     "id": 106,
@@ -1017,7 +2134,18 @@
     "code": "def process_frame(frame):\n    try:\n        return infer(frame)\n    except Exception:\n        return last_good_result",
     "answer": "A broad catch silently turns a failed frame into an old valid-looking result, hiding bugs and freshness. Catch only expected operational errors, log context, and return an explicit invalid result with this frame's timestamp. Let unexpected defects propagate to a supervisor with a defined failure policy. Assume infer and SensorError are application interfaces.",
     "correctedCode": "import logging\n\ndef process_frame(frame):\n    try:\n        result = infer(frame)\n    except SensorError:\n        logging.exception(\"Inference input failed\")\n        return {\"valid\": False, \"time\": frame.timestamp,\n                \"result\": None}\n    return {\"valid\": True, \"time\": frame.timestamp,\n            \"result\": result}",
-    "probe": "How should the consumer distinguish no detection from a sensor failure or stale estimate?"
+    "probe": "How should the consumer distinguish no detection from a sensor failure or stale estimate?",
+    "example": "Inject a known operational exception on frame 8 after frame 7 succeeded. Verify frame 8 returns an explicit invalid status with frame 8 metadata, not a silently reused successful output.",
+    "sources": [
+      {
+        "title": "Python tutorial · Errors and exceptions",
+        "url": "https://docs.python.org/3/tutorial/errors.html"
+      },
+      {
+        "title": "FDA · Content of premarket submissions for device software functions",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions"
+      }
+    ]
   },
   {
     "id": 107,
@@ -1029,7 +2157,14 @@
     "code": "from queue import Queue\n\nframes = Queue()  # unlimited capacity\n\ndef on_frame(frame):\n    frames.put(frame)",
     "answer": "The default Queue is unbounded. Sustained overload grows latency and memory without limit; the consumer may process increasingly stale frames. Use a bounded queue and explicit overload policy. Here the producer drops the newest frame when full and records the drop; a latest-frame policy is another option. Safety-relevant streams require a validated failure response, not silent loss.",
     "correctedCode": "from queue import Queue, Full\nimport logging\n\nframes = Queue(maxsize=3)\n\ndef on_frame(frame):\n    try:\n        frames.put_nowait(frame)\n    except Full:\n        logging.warning(\"Frame dropped: queue full\")\n        # Record drop / notify supervisor per contract.\n        return False\n    return True",
-    "probe": "Why might logging on every dropped frame itself worsen overload? What age and health metrics would you add?"
+    "probe": "Why might logging on every dropped frame itself worsen overload? What age and health metrics would you add?",
+    "example": "At a 30 FPS producer and 20 FPS consumer, an unbounded queue grows by about 10 frames each second under sustained load. Check queue size stays bounded and drops are observable in the corrected policy.",
+    "sources": [
+      {
+        "title": "Python library · Synchronized queues",
+        "url": "https://docs.python.org/3/library/queue.html"
+      }
+    ]
   },
   {
     "id": 108,
@@ -1041,7 +2176,18 @@
     "code": "import time\nimport torch\n\nt0 = time.perf_counter()\ny = model(x)  # CUDA tensors\nelapsed = time.perf_counter() - t0",
     "answer": "CUDA kernels are generally asynchronous with respect to Python; CPU timing may only measure launch overhead. Warm up first, use eval and inference_mode, synchronize at measurement boundaries for a single-call latency measurement, and separately profile real acquisition-to-output age. Synchronization can change throughput, so use CUDA events/profilers for stage timing.",
     "correctedCode": "import time\nimport torch\n\nmodel.eval()\nwith torch.inference_mode():\n    for _ in range(10):\n        model(x)\n    torch.cuda.synchronize(x.device)\n    t0 = time.perf_counter()\n    y = model(x)\n    torch.cuda.synchronize(x.device)\n    elapsed = time.perf_counter() - t0",
-    "probe": "What does p99 end-to-end latency measure that GPU kernel time cannot?"
+    "probe": "What does p99 end-to-end latency measure that GPU kernel time cannot?",
+    "example": "If a CPU timer measures 0.3 ms to launch a kernel that takes 8 ms to finish, launch time understates completion latency. Compare synchronized timing and full pipeline age separately.",
+    "sources": [
+      {
+        "title": "PyTorch · CUDA semantics and asynchronous timing",
+        "url": "https://docs.pytorch.org/docs/stable/notes/cuda"
+      },
+      {
+        "title": "PyTorch · Profiler tutorial",
+        "url": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html"
+      }
+    ]
   },
   {
     "id": 109,
@@ -1053,7 +2199,18 @@
     "code": "import random\n\nrandom.shuffle(frames)  # adjacent frames from same patient\nn = int(0.8 * len(frames))\ntrain = frames[:n]\ntest = frames[n:]",
     "answer": "Adjacent frames, repeated sessions and patient anatomy are correlated. Random frame-level splitting leaks patient-specific features into test data and inflates performance. Assign patient groups before splitting and verify disjoint groups. Fit preprocessing only on training; additional external/site holdout may be necessary.",
     "correctedCode": "import random\n\nids = sorted({f.patient_id for f in frames})\nif len(ids) < 2:\n    raise ValueError(\"Need at least two patients\")\nrandom.Random(42).shuffle(ids)\nn = min(len(ids)-1, max(1, int(0.8 * len(ids))))\ntrain_ids = set(ids[:n])\ntrain = [f for f in frames if f.patient_id in train_ids]\ntest = [f for f in frames if f.patient_id not in train_ids]\nassert not ({f.patient_id for f in train}\n            & {f.patient_id for f in test})",
-    "probe": "How would you handle multiple studies from the same patient at different sites?"
+    "probe": "How would you handle multiple studies from the same patient at different sites?",
+    "example": "Take frames from patient A and patient B; confirm every A frame belongs to one split and none of A is in the other. Repeat with session groups where relevant.",
+    "sources": [
+      {
+        "title": "scikit-learn · GroupKFold",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html"
+      },
+      {
+        "title": "scikit-learn · Common pitfalls and data leakage",
+        "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+      }
+    ]
   },
   {
     "id": 110,
@@ -1065,7 +2222,14 @@
     "code": "import numpy as np\n\ndef transform_point(T_robot_camera, T_camera_patient, p_patient):\n    return T_camera_patient @ T_robot_camera @ p_patient",
     "answer": "Assume T_A_B maps coordinates in B into A and column vectors are used. The rightmost transform must first map patient to camera; then map camera to robot. Reversing the order can produce valid-shaped but incorrect results. Explicit frame IDs, units and timestamp validation matter. The example checks shapes, but proper SE(3) validation is also required in production.",
     "correctedCode": "import numpy as np\n\ndef transform_point(T_robot_camera, T_camera_patient, p_patient):\n    if (T_robot_camera.shape != (4, 4)\n        or T_camera_patient.shape != (4, 4)\n        or p_patient.shape != (4,)):\n        raise ValueError(\"Expected homogeneous coordinates\")\n    return T_robot_camera @ T_camera_patient @ p_patient",
-    "probe": "Construct two noncommuting transforms (rotation and translation) to make a regression test."
+    "probe": "Construct two noncommuting transforms (rotation and translation) to make a regression test.",
+    "example": "With a 90° rotation about Z and translation (1,0,0), applying rotation after translation to the origin gives (0,1,0), while translation after rotation gives (1,0,0). Use an asymmetric test to expose reversed order.",
+    "sources": [
+      {
+        "title": "Modern Robotics · Homogeneous transformation matrices",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/"
+      }
+    ]
   },
   {
     "id": 111,
@@ -1077,7 +2241,18 @@
     "code": "#include <vector>\n\nconst std::vector<int>& make_mask() {\n    std::vector<int> mask{0, 1, 0};\n    return mask;\n}",
     "answer": "mask has automatic storage duration and is destroyed when the function returns. The reference does not extend its lifetime, so subsequent access is undefined behavior. Return by value; copy elision or move semantics generally make this efficient. A view is appropriate only when the owning buffer outlives it.",
     "correctedCode": "#include <vector>\n\nstd::vector<int> make_mask() {\n    std::vector<int> mask{0, 1, 0};\n    return mask;\n}",
-    "probe": "If returning std::span, what lifetime and buffer ownership contract is needed?"
+    "probe": "If returning std::span, what lifetime and buffer ownership contract is needed?",
+    "example": "Compile the broken function with warnings and address sanitizer where supported; compare the corrected value-returning function with expected mask content after return. Never rely on observed results from undefined behavior.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "Clang · AddressSanitizer",
+        "url": "https://clang.llvm.org/docs/AddressSanitizer.html"
+      }
+    ]
   },
   {
     "id": 112,
@@ -1089,7 +2264,18 @@
     "code": "#include <cstddef>\n\nclass Buffer {\npublic:\n    explicit Buffer(std::size_t n) : data(new float[n]) {}\n    ~Buffer() { delete[] data; }\n    float* data;\n};\n\nBuffer a(64);\nBuffer b = a;",
     "answer": "The compiler-generated copy constructor shallow-copies the raw pointer, so both instances delete the same allocation. Prefer the Rule of Zero with std::vector for independent value-semantic copies, or unique_ptr for exclusive ownership. Avoid exposing mutable owning pointers.",
     "correctedCode": "#include <cstddef>\n#include <vector>\n\nclass Buffer {\npublic:\n    explicit Buffer(std::size_t n) : data(n) {}\n    std::vector<float> data;\n};\n\nBuffer a(64);\nBuffer b = a; // Independent copy",
-    "probe": "How would you design a noncopyable movable buffer wrapping a vendor SDK handle?"
+    "probe": "How would you design a noncopyable movable buffer wrapping a vendor SDK handle?",
+    "example": "Copy a corrected vector-owning frame object; edit one pixel in the copy and check the original remains unchanged. Scope exit must not double-free either buffer.",
+    "sources": [
+      {
+        "title": "cppreference · Rule of three, five and zero",
+        "url": "https://en.cppreference.com/cpp/language/rule_of_three"
+      },
+      {
+        "title": "cppreference · RAII",
+        "url": "https://en.cppreference.com/cpp/language/raii"
+      }
+    ]
   },
   {
     "id": 113,
@@ -1101,7 +2287,18 @@
     "code": "#include <algorithm>\n#include <cstddef>\n\nstruct Image {\n    std::size_t n = 0;\n    float* p = nullptr;\n    ~Image() { delete[] p; }\n    Image& operator=(const Image& rhs) {\n        delete[] p;\n        n = rhs.n;\n        p = new float[n];\n        std::copy_n(rhs.p, n, p);\n        return *this;\n    }\n};",
     "answer": "Self-assignment loses the original data before reading it. Allocation failure after delete[] can leave a dangling pointer, and the implicit copy constructor also shallow-copies the resource. Use RAII and default copy behavior. If manual ownership is required, copy-and-swap or allocate-before-commit with proper special members provides exception safety.",
     "correctedCode": "#include <vector>\n\nstruct Image {\n    std::vector<float> pixels;\n    // Default copy/move/assignment/destruction.\n};\n\nint main() {\n    Image a{{1.0f, 2.0f}};\n    Image b = a;\n    a = a;  // Still valid\n}",
-    "probe": "Explain the Rule of Five versus Rule of Zero and why returning Image& enables chained assignment."
+    "probe": "Explain the Rule of Five versus Rule of Zero and why returning Image& enables chained assignment.",
+    "example": "Test a=a for an object with known nonempty contents, then assignment from a different object. Contents should survive self-assignment; independent value copies should not alias.",
+    "sources": [
+      {
+        "title": "cppreference · Rule of three, five and zero",
+        "url": "https://en.cppreference.com/cpp/language/rule_of_three"
+      },
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      }
+    ]
   },
   {
     "id": 114,
@@ -1113,7 +2310,14 @@
     "code": "#include <vector>\n\nint main() {\n    std::vector<float> frames{1.0f};\n    float* first = frames.data();\n    frames.push_back(2.0f);\n    *first = 3.0f;\n}",
     "answer": "push_back may grow capacity and reallocate, invalidating all pointers, references and iterators to elements. Obtain the pointer after growth, or use a stable index. For a bounded streaming buffer, preallocate its maximum capacity and prohibit operations that invalidate outstanding views.",
     "correctedCode": "#include <vector>\n\nint main() {\n    std::vector<float> frames{1.0f};\n    frames.push_back(2.0f);\n    frames.at(0) = 3.0f;\n}",
-    "probe": "Does calling reserve guarantee indefinite pointer stability? What happens when capacity is exceeded?"
+    "probe": "Does calling reserve guarantee indefinite pointer stability? What happens when capacity is exceeded?",
+    "example": "Track vector capacity before an append; deliberately exceed capacity in a test. Do not dereference the previous pointer after reallocation; verify the replacement pointer is acquired only when safe.",
+    "sources": [
+      {
+        "title": "cppreference · std::vector and iterator invalidation",
+        "url": "https://en.cppreference.com/cpp/container/vector"
+      }
+    ]
   },
   {
     "id": 115,
@@ -1125,7 +2329,18 @@
     "code": "struct Segmenter {\n    virtual void run() = 0;\n};\n\nstruct CNN : Segmenter {\n    void run() override {}\n};\n\nint main() {\n    Segmenter* p = new CNN;\n    delete p;\n}",
     "answer": "The base class has no virtual destructor. Deletion through a base pointer with a different dynamic object type is undefined behavior in this example. Supply a virtual destructor, and use unique_ptr for explicit ownership.",
     "correctedCode": "#include <memory>\n\nstruct Segmenter {\n    virtual ~Segmenter() = default;\n    virtual void run() = 0;\n};\n\nstruct CNN : Segmenter {\n    void run() override {}\n};\n\nint main() {\n    std::unique_ptr<Segmenter> p = std::make_unique<CNN>();\n    p->run();\n}",
-    "probe": "What is object slicing? How does storing polymorphic objects by value differ from using smart pointers?"
+    "probe": "What is object slicing? How does storing polymorphic objects by value differ from using smart pointers?",
+    "example": "Use a derived class whose destructor increments a test counter, own it with unique_ptr<Base> and release it. The virtual-destructor design should execute derived cleanup exactly once.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "cppreference · Rule of three, five and zero",
+        "url": "https://en.cppreference.com/cpp/language/rule_of_three"
+      }
+    ]
   },
   {
     "id": 116,
@@ -1137,7 +2352,18 @@
     "code": "#include <vector>\n\nfloat mean(const std::vector<float>& pixels) {\n    float sum = 0;\n    for (std::size_t i = 0; i <= pixels.size(); ++i)\n        sum += pixels[i];\n    return sum / pixels.size();\n}",
     "answer": "The loop uses <=, so it dereferences one-past-end, including for an empty vector. Empty input also makes the denominator zero. Use a range-based loop, explicitly reject empty input, and choose a wider accumulation type for numerical accuracy.",
     "correctedCode": "#include <vector>\n#include <stdexcept>\n#include <numeric>\n\ndouble mean(const std::vector<float>& pixels) {\n    if (pixels.empty())\n        throw std::invalid_argument(\"Empty image\");\n    const double sum = std::accumulate(\n        pixels.begin(), pixels.end(), 0.0);\n    return sum / static_cast<double>(pixels.size());\n}",
-    "probe": "How would you handle NaN pixels, and why does the initial value passed to accumulate matter?"
+    "probe": "How would you handle NaN pixels, and why does the initial value passed to accumulate matter?",
+    "example": "Test empty, one value [7] and [1,2,3] (mean 2). The empty-input policy must be explicit; a loop must never read index size().",
+    "sources": [
+      {
+        "title": "cppreference · std::vector and iterator invalidation",
+        "url": "https://en.cppreference.com/cpp/container/vector"
+      },
+      {
+        "title": "Clang · AddressSanitizer",
+        "url": "https://clang.llvm.org/docs/AddressSanitizer.html"
+      }
+    ]
   },
   {
     "id": 117,
@@ -1149,7 +2375,14 @@
     "code": "#include <thread>\n\nint count = 0;\n\nint main() {\n    std::thread a([] { ++count; });\n    std::thread b([] { ++count; });\n    a.join();\n    b.join();\n}",
     "answer": "Concurrent read-modify-write on a non-atomic int without synchronization is a C++ data race and undefined behavior; lost increments are only one possible symptom. Use an atomic counter when that is the only shared invariant. Relaxed ordering suffices for an independent statistic; use stronger synchronization for frame-buffer publication.",
     "correctedCode": "#include <atomic>\n#include <thread>\n#include <cassert>\n\nstd::atomic<int> count{0};\n\nint main() {\n    std::thread a([] {\n        count.fetch_add(1, std::memory_order_relaxed);\n    });\n    std::thread b([] {\n        count.fetch_add(1, std::memory_order_relaxed);\n    });\n    a.join();\n    b.join();\n    assert(count.load() == 2);\n}",
-    "probe": "Why doesn't replacing a related ready flag with volatile safely publish image data?"
+    "probe": "Why doesn't replacing a related ready flag with volatile safely publish image data?",
+    "example": "Launch two threads each incrementing a corrected atomic counter 10000 times; after joining expect 20000. A passing test on the broken version does not make its data race safe.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      }
+    ]
   },
   {
     "id": 118,
@@ -1161,7 +2394,18 @@
     "code": "#include <mutex>\n\nstd::mutex image_mutex, pose_mutex;\n\nvoid camera_worker() {\n    std::lock_guard<std::mutex> a(image_mutex);\n    std::lock_guard<std::mutex> b(pose_mutex);\n}\n\nvoid robot_worker() {\n    std::lock_guard<std::mutex> a(pose_mutex);\n    std::lock_guard<std::mutex> b(image_mutex);\n}",
     "answer": "Each worker can acquire one mutex and wait forever for the other, creating circular wait. Use one globally consistent lock order or C++17 std::scoped_lock with both mutexes. Keep critical sections short, and avoid calling blocking external APIs under locks. Deadlock avoidance is not a timing guarantee.",
     "correctedCode": "#include <mutex>\n\nstd::mutex image_mutex, pose_mutex;\n\nvoid camera_worker() {\n    std::scoped_lock lock(image_mutex, pose_mutex);\n}\n\nvoid robot_worker() {\n    std::scoped_lock lock(image_mutex, pose_mutex);\n}",
-    "probe": "Explain priority inversion and why lock-free is not automatically wait-free or hard real-time."
+    "probe": "Explain priority inversion and why lock-free is not automatically wait-free or hard real-time.",
+    "example": "Stress both corrected workers with repeated acquisition and a test timeout. Avoiding one observed deadlock alone is not proof; inspect all lock ordering and blocking calls.",
+    "sources": [
+      {
+        "title": "C++ Core Guidelines · Modern C++ practice",
+        "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+      },
+      {
+        "title": "Linux kernel · PREEMPT_RT theory and priority inheritance",
+        "url": "https://cdn.kernel.org/doc/html/latest/core-api/real-time/theory.html"
+      }
+    ]
   },
   {
     "id": 119,
@@ -1173,7 +2417,14 @@
     "code": "#include <mutex>\n#include <condition_variable>\n#include <queue>\n\nstd::mutex m;\nstd::condition_variable cv;\nstd::queue<int> q;\n\nint pop() {\n    std::unique_lock<std::mutex> lock(m);\n    if (q.empty()) cv.wait(lock);\n    int value = q.front();\n    q.pop();\n    return value;\n}",
     "answer": "A wait can wake spuriously, or another consumer may remove the available item first. The predicate must be checked while holding the mutex on every wake. Add a shutdown predicate so the thread can terminate cleanly. The producer must push under the same mutex, then notify. This example shows the consumer only.",
     "correctedCode": "#include <mutex>\n#include <condition_variable>\n#include <queue>\n#include <optional>\n\nstd::mutex m;\nstd::condition_variable cv;\nstd::queue<int> q;\nbool stopping = false; // Access only under m.\n\nstd::optional<int> pop() {\n    std::unique_lock<std::mutex> lock(m);\n    cv.wait(lock, [] { return stopping || !q.empty(); });\n    if (q.empty()) return std::nullopt;\n    int value = q.front();\n    q.pop();\n    return value;\n}",
-    "probe": "How should a producer notify on shutdown? How would you bound queue capacity and waiting time?"
+    "probe": "How should a producer notify on shutdown? How would you bound queue capacity and waiting time?",
+    "example": "Test notification with an empty queue, notification after a push and shutdown with no items. The consumer should proceed only when its predicate is satisfied and terminate on the defined shutdown condition.",
+    "sources": [
+      {
+        "title": "cppreference · condition_variable::wait",
+        "url": "https://en.cppreference.com/cpp/thread/condition_variable/wait"
+      }
+    ]
   },
   {
     "id": 120,
@@ -1185,7 +2436,18 @@
     "code": "#include <vector>\n\nvoid process(const std::vector<float>& input) {\n    std::vector<float> scratch(input.size());\n    for (std::size_t i = 0; i < input.size(); ++i)\n        scratch[i] = input[i] * 2.0f;\n    consume(scratch);\n}",
     "answer": "Allocating/deallocating at unpredictable times may add jitter and memory pressure. Preallocate fixed-capacity scratch during initialization; accept only supported lengths, and avoid reallocations in the hot path. This example assumes one processing thread per Processor, and a synchronous consume that does not retain the pointer. Error handling and the downstream call must also meet the deadline contract.",
     "correctedCode": "#include <vector>\n#include <cstddef>\n\nclass Processor {\n    std::vector<float> scratch;\npublic:\n    explicit Processor(std::size_t maximum) : scratch(maximum) {}\n\n    bool process(const std::vector<float>& input) {\n        if (input.size() > scratch.size()) return false;\n        for (std::size_t i = 0; i < input.size(); ++i)\n            scratch[i] = input[i] * 2.0f;\n        consume(scratch.data(), input.size());\n        return true;\n    }\n};",
-    "probe": "What other sources of timing jitter would remain? How would you verify no allocations on the hot path?"
+    "probe": "What other sources of timing jitter would remain? How would you verify no allocations on the hot path?",
+    "example": "Test supported frame size, one sample beyond capacity, and many repeated calls; track allocations during processing. Oversized input should follow the explicit error contract.",
+    "sources": [
+      {
+        "title": "cppreference · std::vector and iterator invalidation",
+        "url": "https://en.cppreference.com/cpp/container/vector"
+      },
+      {
+        "title": "Linux kernel · PREEMPT_RT theory and priority inheritance",
+        "url": "https://cdn.kernel.org/doc/html/latest/core-api/real-time/theory.html"
+      }
+    ]
   },
   {
     "id": 121,
@@ -1199,8 +2461,13 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
       }
-    ]
+    ],
+    "example": "Start with a synthetic volume and known 6-DOF pose, render a projection, perturb the pose by 5 mm, optimize the image loss, and compare recovered pose with ground truth. Repeat starting from more distant poses to measure capture range."
   },
   {
     "id": 122,
@@ -1214,8 +2481,17 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "DICOM standard · Image plane and patient orientation",
+        "url": "https://dicom.nema.org/Medical/dicom/2023a/output/chtml/part03/sect_C.7.6.2.html"
+      },
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
       }
-    ]
+    ],
+    "example": "With origin (10,20,30) mm, identity directions, spacing (0.5,0.5,1) mm, voxel (4,6,8) maps to (12,23,38) mm before the patient-to-camera transform. Changing image orientation changes that mapping."
   },
   {
     "id": 123,
@@ -1229,8 +2505,13 @@
       {
         "title": "DiffDRR · Gopalakrishnan & Golland (2022)",
         "url": "https://arxiv.org/abs/2208.12737"
+      },
+      {
+        "title": "NIST · X-ray attenuation coefficients",
+        "url": "https://physics.nist.gov/PhysRefData/XrayMassCoef/chap2.html"
       }
-    ]
+    ],
+    "example": "For a uniform 5 cm slab with μ=0.2 cm⁻¹, transmission I/I₀=exp(−1)≈0.368 and negative log transmission=1. A second material contributes its own μ times path length to the line integral."
   },
   {
     "id": 124,
@@ -1244,8 +2525,17 @@
       {
         "title": "DiffDRR · Gopalakrishnan & Golland (2022)",
         "url": "https://arxiv.org/abs/2208.12737"
+      },
+      {
+        "title": "NIST · X-ray attenuation coefficients",
+        "url": "https://physics.nist.gov/PhysRefData/XrayMassCoef/chap2.html"
+      },
+      {
+        "title": "DICOM standard · Image plane and patient orientation",
+        "url": "https://dicom.nema.org/Medical/dicom/2023a/output/chtml/part03/sect_C.7.6.2.html"
       }
-    ]
+    ],
+    "example": "If μwater=0.20 cm⁻¹ and air attenuation is negligible, illustrative HU=500 gives μ≈0.30 cm⁻¹ and HU=−500 gives μ≈0.10 cm⁻¹. Effective-energy assumptions matter."
   },
   {
     "id": 125,
@@ -1259,8 +2549,17 @@
       {
         "title": "DiffDRR · Gopalakrishnan & Golland (2022)",
         "url": "https://arxiv.org/abs/2208.12737"
+      },
+      {
+        "title": "NIST · X-ray attenuation coefficients",
+        "url": "https://physics.nist.gov/PhysRefData/XrayMassCoef/chap2.html"
+      },
+      {
+        "title": "Siddon · Original radiological path calculation paper",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/4000088/"
       }
-    ]
+    ],
+    "example": "A ray crosses two voxels with lengths 0.4 and 0.6 cm and μ values 0.2 and 0.3 cm⁻¹. The integral is 0.4×0.2+0.6×0.3=0.26, using actual ray segment lengths rather than counting voxels equally."
   },
   {
     "id": 126,
@@ -1278,8 +2577,13 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "Modern Robotics · Exponential coordinates of rigid-body motion",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-3-exponential-coordinates-of-rigid-body-motion/"
       }
-    ]
+    ],
+    "example": "Take one pose parameter θ. Estimate its gradient by [L(θ+ε)−L(θ−ε)]/(2ε) and compare with autodiff at a pose away from sampling discontinuities. Test several ε values to balance truncation and roundoff."
   },
   {
     "id": 127,
@@ -1293,8 +2597,17 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "Modern Robotics · Exponential coordinates of rigid-body motion",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-3-exponential-coordinates-of-rigid-body-motion/"
+      },
+      {
+        "title": "Modern Robotics · Homogeneous transformation matrices",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/"
       }
-    ]
+    ],
+    "example": "A pure 90° rotation about Z maps (1,0,0) to (0,1,0). Composing an incremental SE(3) exponential update preserves RᵀR=I; adding arbitrary entries to R need not."
   },
   {
     "id": 128,
@@ -1308,8 +2621,17 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "Modern Robotics · Exponential coordinates of rigid-body motion",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-3-exponential-coordinates-of-rigid-body-motion/"
+      },
+      {
+        "title": "Modern Robotics · Homogeneous transformation matrices",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/"
       }
-    ]
+    ],
+    "example": "A 1° rotation error is roughly 0.01745 radians; at a 100 mm lever arm its small-angle displacement is about 1.75 mm. This explains why weighting radians and millimeters requires a physically meaningful scale."
   },
   {
     "id": 129,
@@ -1323,8 +2645,17 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+      },
+      {
+        "title": "DICOM standard · Image plane and patient orientation",
+        "url": "https://dicom.nema.org/Medical/dicom/2023a/output/chtml/part03/sect_C.7.6.2.html"
       }
-    ]
+    ],
+    "example": "Project known phantom beads using calibrated geometry, then compare detected bead centroids to predicted detector coordinates on withheld views. A residual that changes systematically with angle suggests model or calibration error."
   },
   {
     "id": 130,
@@ -1342,8 +2673,13 @@
       {
         "title": "PolyPose · NeurIPS 2025",
         "url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/5750f91d8fb9d5c02bd8ad2c3b44456b-Abstract-Conference.html"
+      },
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
       }
-    ]
+    ],
+    "example": "Simulate a small translation along the source-detector axis and one parallel to the detector. Depending on geometry, the former may produce a less distinguishable magnification change; a second separated view adds constraints."
   },
   {
     "id": 131,
@@ -1357,8 +2693,13 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
       }
-    ]
+    ],
+    "example": "If four or more well-distributed 3D landmarks are reliably identified in calibrated images, use PnP with outlier checks as initialization, then refine using intensity. Landmark visibility and geometric conditioning still matter."
   },
   {
     "id": 132,
@@ -1376,8 +2717,13 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
       }
-    ]
+    ],
+    "example": "Render at 128×128 and refine at 256×256 and 512×512, scaling detector pixel intrinsics consistently. A 2-pixel coarse residual corresponds to 8 pixels at full scale in this simple pyramid."
   },
   {
     "id": 133,
@@ -1391,8 +2737,13 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "SimpleITK · Registration overview",
+        "url": "https://simpleitk.readthedocs.io/en/latest/registrationOverview.html"
       }
-    ]
+    ],
+    "example": "For a patch x=[1,2,3] and y=[7,9,11], y=2x+5: NCC=1, while mean squared error=(36+49+64)/3≈49.67. Constant patches have zero variance, so need an explicit numerical policy."
   },
   {
     "id": 134,
@@ -1406,8 +2757,13 @@
       {
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
+      },
+      {
+        "title": "PyTorch · Profiler tutorial",
+        "url": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html"
       }
-    ]
+    ],
+    "example": "A 512×512 detector has 262144 rays. Sampling 4096 rays uses 1/64 as many ray locations, not necessarily 64× speedup due to memory and overhead. Test whether patches cover informative anatomy."
   },
   {
     "id": 135,
@@ -1426,7 +2782,8 @@
         "title": "xvr · Gopalakrishnan et al., arXiv (2025; revised 2026)",
         "url": "https://arxiv.org/abs/2503.16309"
       }
-    ]
+    ],
+    "example": "Render a synthetic projection at known pose T, store T as the target, and train the pose network using synthetic image/pose pairs. Hold real clinical images separately for evaluating the simulation-to-real gap."
   },
   {
     "id": 136,
@@ -1441,7 +2798,8 @@
         "title": "DiffPose · CVPR 2024",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
       }
-    ]
+    ],
+    "example": "For a held-out phantom image, record encoder initial pose error and post-refinement error, loss and runtime. An improvement from 5 mm to 1 mm in a chosen target-error metric would be an illustrative case, not a claimed paper result."
   },
   {
     "id": 137,
@@ -1455,8 +2813,13 @@
       {
         "title": "xvr · Gopalakrishnan et al., arXiv (2025; revised 2026)",
         "url": "https://arxiv.org/abs/2503.16309"
+      },
+      {
+        "title": "Gopalakrishnan et al. · DiffPose (CVPR 2024)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505627/"
       }
-    ]
+    ],
+    "example": "A proposed evaluation would measure preoperative adaptation time separately from intraoperative per-image time, along with initialization robustness, GPU memory and worst-case failures on different scanners."
   },
   {
     "id": 138,
@@ -1474,8 +2837,17 @@
       {
         "title": "DiffPose project · datasets and implementation",
         "url": "https://vivekg.dev/DiffPose/"
+      },
+      {
+        "title": "Metrics Reloaded · Choosing image-analysis validation metrics",
+        "url": "https://metrics-reloaded.dkfz.de/"
+      },
+      {
+        "title": "Fitzpatrick et al. · Predicting rigid registration error",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/9874293/"
       }
-    ]
+    ],
+    "example": "If 87 of 100 illustrative test images meet a declared success threshold, 13 do not. Report the full error distribution, invalid/abstained cases and independently measured 3D landmarks, not only the successful fraction."
   },
   {
     "id": 139,
@@ -1489,8 +2861,13 @@
       {
         "title": "PolyPose · NeurIPS 2025",
         "url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/5750f91d8fb9d5c02bd8ad2c3b44456b-Abstract-Conference.html"
+      },
+      {
+        "title": "Modern Robotics · Exponential coordinates of rigid-body motion",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-3-exponential-coordinates-of-rigid-body-motion/"
       }
-    ]
+    ],
+    "example": "Two connected long bones may rotate differently at a joint while preserving their individual shape. A single rigid transform cannot describe that articulation; a completely unconstrained deformation might unrealistically bend either bone."
   },
   {
     "id": 140,
@@ -1512,8 +2889,17 @@
       {
         "title": "PolyPose · NeurIPS 2025",
         "url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/5750f91d8fb9d5c02bd8ad2c3b44456b-Abstract-Conference.html"
+      },
+      {
+        "title": "DICOM standard · Image plane and patient orientation",
+        "url": "https://dicom.nema.org/Medical/dicom/2023a/output/chtml/part03/sect_C.7.6.2.html"
+      },
+      {
+        "title": "OpenCV · Camera calibration and 3D reconstruction (including PnP)",
+        "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
       }
-    ]
+    ],
+    "example": "Compare a bone DRR-to-fluoro registration with a vessel projection-to-DSA registration on a phantom where the skull is fixed but vessel position changes. Independently validate target vessel alignment before asserting overlay accuracy."
   }
 ];
 </script><script>'use strict';
@@ -1569,19 +2955,19 @@ function nav(){
     group.append(sub);nav.append(group);
   }
 }
-function filtered(){const t=query.toLowerCase().trim();return order.map(id=>cardMap.get(id)).filter(c=>(topic==='all'||c.area===topic||c.category===topic)&&(level==='all'||c.level===level)&&(status==='all'||status==='starred'&&stars.has(c.id)||status==='new'&&!progress[c.id]||progress[c.id]===status)&&(!t||[c.question,c.answer,c.probe,c.category,c.area,c.language,c.code,c.correctedCode,String(c.id)].join(' ').toLowerCase().includes(t)));}
+function filtered(){const t=query.toLowerCase().trim();return order.map(id=>cardMap.get(id)).filter(c=>(topic==='all'||c.area===topic||c.category===topic)&&(level==='all'||c.level===level)&&(status==='all'||status==='starred'&&stars.has(c.id)||status==='new'&&!progress[c.id]||progress[c.id]===status)&&(!t||[c.question,c.answer,c.probe,c.category,c.area,c.language,c.code,c.correctedCode,c.example,...(c.sources||[]).map(s=>s.title),String(c.id)].join(' ').toLowerCase().includes(t)));}
 function stats(){const p=Object.values(progress);const m=p.filter(x=>x==='mastered').length;$('progressText').textContent=m+' of '+cards.length+' mastered';$('percent').textContent=Math.round(m/cards.length*100)+'%';$('progressFill').style.width=Math.round(m/cards.length*100)+'%';$('reviewed').textContent=p.length;$('again').textContent=p.filter(x=>x==='again').length;$('starCount').textContent=stars.size;}
 function activeCard(){const a=filtered();return a.find(c=>c.id===activeId)||a[0];}
 function render(){nav();stats();$('deckTitle').textContent=topic==='all'?'All questions':topic;$('deckDescription').textContent=mode==='flash'?'Practice out loud before revealing the answer.':'Browse explanations and interview follow-up prompts.';$('flashMode').setAttribute('aria-pressed',String(mode==='flash'));$('listMode').setAttribute('aria-pressed',String(mode==='list'));const a=filtered();$('empty').hidden=a.length>0;$('flashArea').hidden=!a.length||mode!=='flash';$('listArea').hidden=!a.length||mode!=='list';if(!a.length)return;let c=a.find(x=>x.id===activeId);if(!c){c=a[0];activeId=c.id;revealed=false;}if(mode==='flash')renderCard(c,a);else renderList(a);}
-function renderCard(c,a){let index=a.findIndex(x=>x.id===c.id);$('position').textContent='Card '+(index+1)+' of '+a.length;$('sessionFill').style.width=100*(index+1)/a.length+'%';$('rangeCount').textContent=a.length===cards.length?'':a.length+' matching';$('category').textContent=c.category;$('difficulty').textContent=c.level;$('difficulty').className='pill difficulty '+c.level.toLowerCase();$('stateLabel').hidden=!progress[c.id];$('stateLabel').textContent=labels[progress[c.id]]||'';$('qid').textContent='QUESTION '+String(c.id).padStart(2,'0');$('question').textContent=c.question;$('answer').textContent=c.answer;$('snippetPanel').hidden=!c.code;$('correctedPanel').hidden=!c.correctedCode;$('snippet').textContent=c.code||'';$('correctedSnippet').textContent=c.correctedCode||'';$('snippetLanguage').textContent=c.language||'';$('correctedLanguage').textContent=c.language||'';$('questionHint').textContent=c.code?'Identify the defect, explain its effect, and propose a corrected implementation.':'Try explaining your reasoning and tradeoffs out loud.';$('probe').textContent=c.probe;showSources($('sources'),c);$('star').setAttribute('aria-pressed',String(stars.has(c.id)));$('star').setAttribute('aria-label',stars.has(c.id)?'Unstar this question':'Star this question');$('star').textContent=stars.has(c.id)?'★':'☆';$('questionHint').hidden=revealed;$('answerPanel').hidden=!revealed;$('ratings').hidden=!revealed;$('reveal').hidden=revealed;$('prev').disabled=index===0;$('next').disabled=index===a.length-1;}
+function renderCard(c,a){let index=a.findIndex(x=>x.id===c.id);$('position').textContent='Card '+(index+1)+' of '+a.length;$('sessionFill').style.width=100*(index+1)/a.length+'%';$('rangeCount').textContent=a.length===cards.length?'':a.length+' matching';$('category').textContent=c.category;$('difficulty').textContent=c.level;$('difficulty').className='pill difficulty '+c.level.toLowerCase();$('stateLabel').hidden=!progress[c.id];$('stateLabel').textContent=labels[progress[c.id]]||'';$('qid').textContent='QUESTION '+String(c.id).padStart(2,'0');$('question').textContent=c.question;$('answer').textContent=c.answer;$('snippetPanel').hidden=!c.code;$('correctedPanel').hidden=!c.correctedCode;$('snippet').textContent=c.code||'';$('correctedSnippet').textContent=c.correctedCode||'';$('snippetLanguage').textContent=c.language||'';$('correctedLanguage').textContent=c.language||'';$('questionHint').textContent=c.code?'Identify the defect, explain its effect, and propose a corrected implementation.':'Try explaining your reasoning and tradeoffs out loud.';$('examplePanel').hidden=!c.example;$('exampleLabel').textContent=c.code?'TEST CASE':'EXAMPLE';$('example').textContent=c.example||'';$('probe').textContent=c.probe;showSources($('sources'),c);$('star').setAttribute('aria-pressed',String(stars.has(c.id)));$('star').setAttribute('aria-label',stars.has(c.id)?'Unstar this question':'Star this question');$('star').textContent=stars.has(c.id)?'★':'☆';$('questionHint').hidden=revealed;$('answerPanel').hidden=!revealed;$('ratings').hidden=!revealed;$('reveal').hidden=revealed;$('prev').disabled=index===0;$('next').disabled=index===a.length-1;}
 function go(delta){const a=filtered();let i=a.findIndex(c=>c.id===activeId);let next=a[i+delta];if(next){activeId=next.id;revealed=false;render();}}
 function toggleStar(id){stars.has(id)?stars.delete(id):stars.add(id);save();render();}
 function rate(id,r,advance){const before=filtered(),i=before.findIndex(c=>c.id===id);progress[id]=r;save();if(advance){const after=filtered();const next=before.slice(i+1).find(c=>after.some(x=>x.id===c.id))||after.find(c=>c.id!==id)||after[0];activeId=next?.id??null;revealed=false;}render();}
 function reveal(){if(mode==='flash'&&activeCard()){revealed=!revealed;render();}}
 function make(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
-function showSources(box,c){box.replaceChildren();box.hidden=!c.sources?.length;if(box.hidden)return;box.append(make('div','answer-label','RELATED READING'));const ul=make('ul');for(const source of c.sources){const li=make('li');const a=make('a','',source.title);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li);}box.append(ul);}
+function showSources(box,c){box.replaceChildren();box.hidden=!c.sources?.length;if(box.hidden)return;box.append(make('div','answer-label','FURTHER READING'));const ul=make('ul');for(const source of c.sources){const li=make('li');const a=make('a','',source.title);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li);}box.append(ul);}
 function reviewBlock(label,language,code,corrected=false){const panel=make('div','snippet-panel');const heading=make('div','snippet-heading');heading.append(make('span','',label),make('span','',language));const pre=make('pre','code-review'+(corrected?' corrected':''));pre.append(make('code','',code));panel.append(heading,pre);return panel;}
-function renderList(a){$('listCount').textContent=a.length+(a.length===1?' question':' questions');const frag=document.createDocumentFragment();for(const c of a){const d=make('details','qa-item');d.open=expanded.has(c.id);const s=make('summary');s.append(make('span','list-id',String(c.id).padStart(2,'0')));const q=make('div','list-q',c.question);q.append(make('span','list-meta',c.category+' · '+c.level+(progress[c.id]?' · '+labels[progress[c.id]]:'')+(stars.has(c.id)?' · Starred':'')));s.append(q);d.append(s);const body=make('div','list-answer');if(c.code)body.append(reviewBlock('CODE TO REVIEW',c.language,c.code));body.append(make('p','',c.answer));if(c.correctedCode)body.append(reviewBlock('CORRECTED EXAMPLE',c.language,c.correctedCode,true));const p=make('p','list-probe','Follow-up: '+c.probe);body.append(p);if(c.sources?.length){const refs=make('div','paper-sources');showSources(refs,c);body.append(refs);}const actions=make('div','list-actions');for(const [r,la] of Object.entries(labels)){let b=make('button','rating '+r+(progress[c.id]===r?' selected':''),la);b.setAttribute('aria-pressed',String(progress[c.id]===r));b.onclick=()=>rate(c.id,r,false);actions.append(b);}const star=make('button','star',stars.has(c.id)?'★ Starred':'☆ Star');star.setAttribute('aria-pressed',String(stars.has(c.id)));star.onclick=()=>toggleStar(c.id);actions.append(star);body.append(actions);d.append(body);d.addEventListener('toggle',()=>{d.open?expanded.add(c.id):expanded.delete(c.id);updateExpand();});frag.append(d);} $('qaList').replaceChildren(frag);updateExpand();}
+function renderList(a){$('listCount').textContent=a.length+(a.length===1?' question':' questions');const frag=document.createDocumentFragment();for(const c of a){const d=make('details','qa-item');d.open=expanded.has(c.id);const s=make('summary');s.append(make('span','list-id',String(c.id).padStart(2,'0')));const q=make('div','list-q',c.question);q.append(make('span','list-meta',c.category+' · '+c.level+(progress[c.id]?' · '+labels[progress[c.id]]:'')+(stars.has(c.id)?' · Starred':'')));s.append(q);d.append(s);const body=make('div','list-answer');if(c.code)body.append(reviewBlock('CODE TO REVIEW',c.language,c.code));body.append(make('p','',c.answer));if(c.correctedCode)body.append(reviewBlock('CORRECTED EXAMPLE',c.language,c.correctedCode,true));if(c.example){const example=make('div','study-example');example.append(make('div','answer-label',c.code?'TEST CASE':'EXAMPLE'),make('p','',c.example));body.append(example);}const p=make('p','list-probe','Follow-up: '+c.probe);body.append(p);if(c.sources?.length){const refs=make('div','paper-sources');showSources(refs,c);body.append(refs);}const actions=make('div','list-actions');for(const [r,la] of Object.entries(labels)){let b=make('button','rating '+r+(progress[c.id]===r?' selected':''),la);b.setAttribute('aria-pressed',String(progress[c.id]===r));b.onclick=()=>rate(c.id,r,false);actions.append(b);}const star=make('button','star',stars.has(c.id)?'★ Starred':'☆ Star');star.setAttribute('aria-pressed',String(stars.has(c.id)));star.onclick=()=>toggleStar(c.id);actions.append(star);body.append(actions);d.append(body);d.addEventListener('toggle',()=>{d.open?expanded.add(c.id):expanded.delete(c.id);updateExpand();});frag.append(d);} $('qaList').replaceChildren(frag);updateExpand();}
 function updateExpand(){const a=filtered();$('expandAll').textContent=a.length&&a.every(c=>expanded.has(c.id))?'Collapse all answers':'Expand all answers';}
 function filterChanged(){activeId=null;revealed=false;expanded.clear();render();}
 $('search').addEventListener('input',e=>{query=e.target.value;filterChanged();});
