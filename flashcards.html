@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Magnendo interview flashcards</title>
-<meta name="claude:search" content="A deck of 100 interview flashcards on medical image processing, machine learning, Python, C++ and real-time software. Flip cards, filter by topic, shuffle and mark the ones you know.">
+<meta name="claude:search" content="A deck of 115 interview flashcards on medical image processing, machine learning, Python, C++, real-time software and code coverage. Flip cards, filter by topic, shuffle and mark the ones you know.">
 <style>
 :root{--bg:#e9eef0;--card:#fff;--ink:#13252e;--mute:#536a74;--acc:#08708c;--line:#c5d2d8;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d151a;--card:#17242c;--ink:#e3edf1;--mute:#94acb6;--acc:#5cc6de;--line:#2d414b;color-scheme:dark}}
@@ -24,7 +24,7 @@ progress{width:100%;accent-color:var(--acc)}
 <main>
 <h1>Magnendo interview flashcards</h1>
 <div class="row"><select id="topic" aria-label="Topic"></select><button id="shuf">Shuffle</button><label><input type="checkbox" id="hide"> Hide known</label></div>
-<progress id="bar" max="100" value="0"></progress><div id="count"></div>
+<progress id="bar" max="115" value="0"></progress><div id="count"></div>
 <button id="card" aria-live="polite"><span id="meta"></span><span id="text"></span></button>
 <div class="row"><button id="prev">Previous</button><button id="next">Next</button><button id="got">I know this</button><button id="again">Review again</button></div>
 <small>Click or press Space to flip. Arrow keys move between cards.</small>
@@ -130,7 +130,22 @@ What is traceability?|Links from user needs through requirements, design, code, 
 What changed with FDA’s QMSR?|Effective February 2, 2026, 21 CFR 820 incorporates ISO 13485:2016 by reference.
 What does a good CI pipeline include?|Review, reproducible builds, warnings, tests, sanitizers, static analysis, hardware-in-the-loop and traceable release tags.
 How do you investigate a field or lab defect?|Contain, reproduce from logs, find the root cause, fix, add a regression test, and escalate to CAPA if warranted.
-How would you migrate a prototype to production?|Define stable interfaces, wrap the prototype, replay the same data through old and new, and replace one module at a time.`};
+How would you migrate a prototype to production?|Define stable interfaces, wrap the prototype, replay the same data through old and new, and replace one module at a time.`,
+"Code coverage":`What does code coverage tell you, and what does it miss?|It shows which code structure tests exercised. It does not show that results were checked, requirements are complete or missing logic exists.
+What is statement coverage?|The share of executable statements run at least once. It is the weakest common criterion: if (x > 0) y = 1; reaches 100% with x = 1 alone.
+How does branch coverage differ from statement coverage?|Branch or decision coverage needs every decision outcome, true and false. For an if without else, you also need the false case.
+What is condition coverage, and does it imply branch coverage?|Each atomic condition is both true and false. It does not imply branch coverage: for A AND B, tests TF and FT leave the decision always false.
+What is MC/DC?|Every entry and exit is exercised, every decision and condition takes all outcomes, and each condition is shown to independently affect its decision.
+Give MC/DC tests for A AND (B OR C).|(A,B,C) = TTF, FTF, TFF, TFT. Pairs: A is TTF/FTF, B is TTF/TFF, C is TFT/TFF. Four tests, or N+1.
+Unique-cause vs. masking MC/DC?|Unique-cause changes only the condition under test. Masking lets others change if the logic hides their effect, which helps with coupled conditions.
+MC/DC vs. multiple condition coverage?|Multiple condition coverage tests all 2ᴺ combinations. MC/DC often needs about N+1 tests while still showing each condition matters.
+What is path coverage, and why is 100% rarely practical?|Every route through the code is executed. Independent branches multiply paths (up to 2ⁿ) and loops can make them unbounded.
+How does cyclomatic complexity relate to path testing?|V(G) = E − N + 2P counts independent paths, guiding basis path testing. It is not the total number of paths. Test loops at zero, one, many and limit.
+Which standards expect which coverage?|DO-178C: statement at Level C, decision added at B, MC/DC at A. ISO 26262 highly recommends MC/DC at ASIL D. IEC 62304 mandates no specific criterion.
+How do you measure coverage in C++ and Python?|C++: gcov or llvm-cov; GCC 14+ and Clang 18+ support MC/DC style analysis. Python: coverage.py measures statements and branches, not MC/DC.
+Why can C++ branch coverage look unexpectedly low?|Compiler-generated exception paths count as branches. Tools such as gcovr can exclude throw branches; document any exclusion.
+What do you do with uncovered code?|Decide whether a test or requirement is missing, or the code is dead or defensive. Add tests, remove it, or record a justification.
+Does code coverage apply to ML models?|It covers the surrounding code, not learned behavior. Models also need data slice coverage, performance by subgroup and robustness tests.`};
 const $=id=>document.getElementById(id),C=[],T=Object.keys(D);
 T.forEach((t,i)=>D[t].split("\n").forEach(l=>{const[q,a]=l.split("|");C.push({id:C.length,t,area:i<4?"img":"sw",q,a})}));
 let known=new Set();try{known=new Set(JSON.parse(localStorage.getItem("known")||"[]"))}catch(e){}
